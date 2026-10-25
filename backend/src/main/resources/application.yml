@@ -1,4 +1,6 @@
-﻿spring:
+spring:
+  application:
+    name: DailyFlow
   datasource:
     url: ${DB_URL:jdbc:mysql://localhost:3306/dailyflow_db}
     username: ${DB_USERNAME:dailyflow_user}
