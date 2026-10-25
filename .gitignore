@@ -1,0 +1,42 @@
+﻿# ==============================================
+# DailyFlow .gitignore
+# ==============================================
+
+# --- Bao mat: KHONG commit thong tin bi mat ---
+.env
+
+# --- Android Build ---
+*.iml
+.gradle
+/local.properties
+/.idea/caches
+/.idea/libraries
+/.idea/modules.xml
+/.idea/workspace.xml
+/.idea/navEditor.xml
+/.idea/assetWizardSettings.xml
+.DS_Store
+/build
+/captures
+.externalNativeBuild
+.cxx
+local.properties
+app/build/
+**/build/
+
+# --- Java / Spring Boot Backend ---
+backend/target/
+backend/.mvn/timing.properties
+backend/.mvn/wrapper/maven-wrapper.jar
+backend/HELP.md
+
+# --- IDE ---
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+
+# --- OS ---
+Thumbs.db
+.DS_Store
