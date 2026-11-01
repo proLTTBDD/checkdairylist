@@ -1,4 +1,4 @@
-﻿package com.dailyflow.security;
+package com.dailyflow.security;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -9,6 +9,7 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
 /**
  * Cau hinh bao mat Spring Security.
@@ -23,8 +24,15 @@ import org.springframework.security.web.SecurityFilterChain;
 public class SecurityConfig {
 
     @Bean
-    public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+    public SecurityFilterChain filterChain(HttpSecurity http, JwtAuthFilter jwtAuthFilter) throws Exception {
         http
+            // Thieu/sai token -> 401 JSON thay vi 403 rong
+            .exceptionHandling(eh -> eh.authenticationEntryPoint((req, res, ex) -> {
+                res.setStatus(401);
+                res.setContentType("application/json;charset=UTF-8");
+                res.getWriter().write("{\"status\":401,\"message\":\"Chua dang nhap hoac token khong hop le\"}");
+            }))
+            .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class)
             // Tat CSRF vi dung JWT (stateless)
             .csrf(AbstractHttpConfigurer::disable)
             // Khong dung session, moi request tu xac thuc bang token

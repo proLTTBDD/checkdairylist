@@ -1,4 +1,4 @@
-﻿package com.dailyflow.config;
+package com.dailyflow.config;
 
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.web.bind.annotation.GetMapping;

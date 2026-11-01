@@ -1,4 +1,4 @@
-﻿-- =======================================================
+-- =======================================================
 -- DailyFlow Database Schema
 -- Phien ban: 1.0 | Ngay: 2026-10-25
 -- LUU Y: Day la schema MAU. Nhom can doi chieu va
@@ -42,14 +42,16 @@ CREATE TABLE IF NOT EXISTS tasks (
     title       VARCHAR(200) NOT NULL,
     description TEXT,
     task_date   DATE         NOT NULL,
+    task_time   TIME         NULL,          -- gio thuc hien (co the de trong); app dung de dat bao thuc
     priority    ENUM('LOW','MEDIUM','HIGH') NOT NULL DEFAULT 'MEDIUM',
     status      ENUM('TODO','IN_PROGRESS','DONE') NOT NULL DEFAULT 'TODO',
     created_at  DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at  DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     PRIMARY KEY (id),
+    -- Index phuc vu truy van: lay task theo user + ngay, user + trang thai
+    -- (MySQL khong ho tro CREATE INDEX IF NOT EXISTS nen khai bao ngay trong bang)
+    INDEX idx_tasks_user_date (user_id, task_date),
+    INDEX idx_tasks_user_status (user_id, status),
     CONSTRAINT fk_tasks_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
     CONSTRAINT fk_tasks_category FOREIGN KEY (category_id) REFERENCES categories(id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
-
-CREATE INDEX IF NOT EXISTS idx_tasks_user_date ON tasks (user_id, task_date);
-CREATE INDEX IF NOT EXISTS idx_tasks_user_status ON tasks (user_id, status);

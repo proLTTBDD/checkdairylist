@@ -1,6 +1,8 @@
-﻿package com.dailyflow.exception;
+package com.dailyflow.exception;
 
 import org.springframework.http.HttpStatus;
+import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -45,6 +47,30 @@ public class GlobalExceptionHandler {
     public ResponseEntity<Map<String, Object>> handleForbidden(AccessDeniedException ex) {
         return ResponseEntity.status(HttpStatus.FORBIDDEN).body(errorResponse(
             HttpStatus.FORBIDDEN.value(), ex.getMessage(), null
+        ));
+    }
+
+    // Du lieu trung (409)
+    @ExceptionHandler(ConflictException.class)
+    public ResponseEntity<Map<String, Object>> handleConflict(ConflictException ex) {
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(errorResponse(
+            HttpStatus.CONFLICT.value(), ex.getMessage(), null
+        ));
+    }
+
+    // Sai thong tin dang nhap (401)
+    @ExceptionHandler(UnauthorizedException.class)
+    public ResponseEntity<Map<String, Object>> handleUnauthorized(UnauthorizedException ex) {
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(errorResponse(
+            HttpStatus.UNAUTHORIZED.value(), ex.getMessage(), null
+        ));
+    }
+
+    // Body JSON sai / tham so sai kieu, vi du priority=ABC (400)
+    @ExceptionHandler({HttpMessageNotReadableException.class, MethodArgumentTypeMismatchException.class})
+    public ResponseEntity<Map<String, Object>> handleBadRequest(Exception ex) {
+        return ResponseEntity.badRequest().body(errorResponse(
+            HttpStatus.BAD_REQUEST.value(), "Du lieu gui len khong dung dinh dang (kiem tra JSON, priority, status, ngay YYYY-MM-DD)", null
         ));
     }
 

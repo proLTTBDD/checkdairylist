@@ -1,12 +1,16 @@
 spring:
   application:
     name: DailyFlow
+  autoconfigure:
+    # Dung JWT nen khong can tai khoan mac dinh voi mat khau ngau nhien
+    exclude: org.springframework.boot.autoconfigure.security.servlet.UserDetailsServiceAutoConfiguration
   datasource:
-    url: ${DB_URL:jdbc:mysql://localhost:3306/dailyflow_db}
+    url: ${DB_URL:jdbc:mysql://localhost:3306/dailyflow_db?useUnicode=true&characterEncoding=UTF-8&serverTimezone=Asia/Ho_Chi_Minh}
     username: ${DB_USERNAME:dailyflow_user}
-    password: ${DB_PASSWORD}
+    password: ${DB_PASSWORD:DailyFlow@2026}
     driver-class-name: com.mysql.cj.jdbc.Driver
   jpa:
+    open-in-view: false
     hibernate:
       # Chi xac thuc Entity, khong tu sua schema da chot
       ddl-auto: validate
@@ -14,10 +18,15 @@ spring:
     properties:
       hibernate:
         format_sql: false
-        dialect: org.hibernate.dialect.MySQLDialect
 
 server:
   port: 8080
+
+app:
+  jwt:
+    # Khoa ky JWT (toi thieu 32 ky tu). Khi trien khai that PHAI dat bien moi truong JWT_SECRET
+    secret: ${JWT_SECRET:dailyflow-dev-secret-key-change-me-in-production-2026}
+    expiration-ms: 86400000   # 24 gio
 
 # Tat log spam khi khoi dong
 logging:
