@@ -41,6 +41,15 @@ public class VietnameseTelexHelperTest {
         assertEquals("thư", VietnameseTelexHelper.convertTelex("thw"));
         assertEquals("mưa", VietnameseTelexHelper.convertTelex("muaw"));
         assertEquals("mưa", VietnameseTelexHelper.convertTelex("mwa"));
+        // Tu tieng Anh khong bi bien thanh co dau khi go Telex
+        assertEquals("tasks", VietnameseTelexHelper.convertTelex("tasks"));
+        assertEquals("notes", VietnameseTelexHelper.convertTelex("notes"));
+        assertEquals("apps", VietnameseTelexHelper.convertTelex("apps"));
+        assertEquals("bugs", VietnameseTelexHelper.convertTelex("bugs"));
+        assertEquals("fixes", VietnameseTelexHelper.convertTelex("fixes"));
+        assertEquals("lists", VietnameseTelexHelper.convertTelex("lists"));
+        assertEquals("plans", VietnameseTelexHelper.convertTelex("plans"));
+        assertEquals("spring", VietnameseTelexHelper.convertTelex("spring"));
     }
 
     @Test

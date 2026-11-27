@@ -77,8 +77,10 @@
             android:visibility="gone">
 
             <ImageView
+                android:id="@+id/ivSearchIcon"
                 android:layout_width="20dp"
                 android:layout_height="20dp"
+                android:contentDescription="@null"
                 android:src="@drawable/ic_search"
                 app:tint="@color/white" />
 
@@ -123,7 +125,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:letterSpacing="-0.02"
-                android:text="Groceries"
+                android:text="Công việc"
                 android:textColor="@color/white"
                 android:textSize="32sp"
                 android:textStyle="bold" />
@@ -202,7 +204,7 @@
                 android:layout_marginEnd="6dp"
                 android:layout_weight="1"
                 android:background="@null"
-                android:hint="Add a task..."
+                android:hint="Thêm nhanh công việc..."
                 android:imeOptions="actionDone"
                 android:inputType="textCapSentences"
                 android:maxLines="1"
@@ -328,7 +330,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="6dp"
                     android:gravity="center"
-                    android:text="Nhập việc vào ô 'Add a task...' ở trên\nhoặc bấm nút ＋ bên dưới."
+                    android:text="Nhập việc vào ô 'Thêm nhanh công việc...' ở trên\nhoặc bấm nút ＋ bên dưới."
                     android:textColor="#E6FFFFFF"
                     android:textSize="14sp" />
             </LinearLayout>

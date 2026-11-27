@@ -117,7 +117,7 @@ public class TaskAdapter extends RecyclerView.Adapter<TaskAdapter.Holder> {
             h.star.setImageTintList(ColorStateList.valueOf(ContextCompat.getColor(ctx, R.color.star_inactive)));
         }
 
-        // 4. Thông tin phụ (nếu có: Danh mục, Giờ, Đếm ngược)
+        // 4. Thông tin phụ (Danh mục, Giờ, Đếm ngược / Quá hạn)
         StringBuilder sb = new StringBuilder();
         if (t.categoryName != null && !t.categoryName.trim().isEmpty()) {
             sb.append("🏷 ").append(t.categoryName.trim());
@@ -129,9 +129,21 @@ public class TaskAdapter extends RecyclerView.Adapter<TaskAdapter.Holder> {
                 sb.append(" ").append(TimeUtil.hhmm(t.taskTime));
             }
         }
+        TimeUtil.Countdown cd = TimeUtil.countdown(t);
+        if (!done && (cd.state == TimeUtil.STATE_OVERDUE || cd.state == TimeUtil.STATE_SOON || cd.state == TimeUtil.STATE_UPCOMING)) {
+            if (sb.length() > 0) sb.append("  •  ");
+            sb.append(cd.text);
+        }
         if (sb.length() > 0) {
             h.details.setVisibility(View.VISIBLE);
             h.details.setText(sb.toString());
+            if (!done && cd.state == TimeUtil.STATE_OVERDUE) {
+                h.details.setTextColor(ContextCompat.getColor(ctx, R.color.overdue));
+            } else if (!done && cd.state == TimeUtil.STATE_SOON) {
+                h.details.setTextColor(ContextCompat.getColor(ctx, R.color.amber_primary));
+            } else {
+                h.details.setTextColor(ContextCompat.getColor(ctx, R.color.text_secondary));
+            }
         } else {
             h.details.setVisibility(View.GONE);
         }

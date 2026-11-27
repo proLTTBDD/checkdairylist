@@ -45,7 +45,7 @@ public class AuthService {
         user.setUsername(username);
         user.setEmail(email);
         user.setPassword(passwordEncoder.encode(req.password())); // luu BCrypt hash, khong luu mat khau that
-        user.setFullName(req.fullName());
+        user.setFullName(req.fullName() != null ? req.fullName().trim() : null);
         user = userRepository.save(user);
         createDefaultCategories(user);
         return UserResponse.from(user);
@@ -66,7 +66,7 @@ public class AuthService {
     }
 
     private void createDefaultCategories(User user) {
-        String[][] defaults = {{"Hoc tap", "#4CAF50"}, {"Cong viec", "#2196F3"}, {"Ca nhan", "#FF9800"}};
+        String[][] defaults = {{"Học tập", "#4CAF50"}, {"Công việc", "#2196F3"}, {"Cá nhân", "#FF9800"}};
         List<Category> list = new java.util.ArrayList<>();
         for (String[] d : defaults) {
             Category c = new Category();

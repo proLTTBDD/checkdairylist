@@ -311,6 +311,22 @@ public class VietnameseTelexHelper implements TextWatcher {
             }
         }
 
+        // Kiem tra cau truc am tiet tieng Viet hop le (tranh bien tu tieng Anh nhu tasks, notes, fix, plans thanh co dau)
+        int lastVowel = (thirdVowel != -1) ? thirdVowel : (secondVowel != -1 ? secondVowel : firstVowel);
+        for (int i = firstVowel + 1; i < lastVowel; i++) {
+            if (!isVowel(stem.charAt(i))) {
+                return stem; // Nguyen am bi ngat quang boi phu am (vd: notes, fixes)
+            }
+        }
+        String onset = lower.substring(0, firstVowel);
+        if (!isValidVietnameseOnset(onset)) {
+            return stem;
+        }
+        String coda = lower.substring(lastVowel + 1);
+        if (!isValidVietnameseCoda(coda)) {
+            return stem;
+        }
+
         int targetIndex;
         if (vowelCount == 1) {
             targetIndex = firstVowel;
@@ -346,6 +362,31 @@ public class VietnameseTelexHelper implements TextWatcher {
         }
 
         return sb.toString();
+    }
+
+    private static boolean isValidVietnameseOnset(String onset) {
+        if (onset.isEmpty()) return true;
+        switch (onset) {
+            case "b": case "c": case "d": case "đ": case "g": case "h":
+            case "k": case "l": case "m": case "n": case "p": case "q":
+            case "r": case "s": case "t": case "v": case "x":
+            case "ch": case "gh": case "gi": case "kh": case "ng":
+            case "ngh": case "nh": case "ph": case "qu": case "th": case "tr":
+                return true;
+            default:
+                return false;
+        }
+    }
+
+    private static boolean isValidVietnameseCoda(String coda) {
+        if (coda.isEmpty()) return true;
+        switch (coda) {
+            case "c": case "ch": case "m": case "n":
+            case "ng": case "nh": case "p": case "t":
+                return true;
+            default:
+                return false;
+        }
     }
 
     private static boolean isVowel(char c) {
@@ -510,7 +551,6 @@ public class VietnameseTelexHelper implements TextWatcher {
         COMMON_WORDS.put("tot", "tốt");
         COMMON_WORDS.put("dep", "đẹp");
         COMMON_WORDS.put("lon", "lớn");
-        COMMON_WORDS.put("nho", "nhỏ");
         COMMON_WORDS.put("de", "dễ");
         COMMON_WORDS.put("kho", "khó");
         COMMON_WORDS.put("nhanh", "nhanh");
@@ -526,10 +566,7 @@ public class VietnameseTelexHelper implements TextWatcher {
         COMMON_WORDS.put("chu", "chữ");
         COMMON_WORDS.put("chuong", "chuông");
         COMMON_WORDS.put("thong", "thông");
-        COMMON_WORDS.put("bao", "báo");
-        COMMON_WORDS.put("tai", "tài");
         COMMON_WORDS.put("tien", "tiến");
-        COMMON_WORDS.put("do", "độ");
         COMMON_WORDS.put("chuc", "chức");
         COMMON_WORDS.put("loi", "lỗi");
         COMMON_WORDS.put("giua", "giữa");
@@ -537,14 +574,7 @@ public class VietnameseTelexHelper implements TextWatcher {
         COMMON_WORDS.put("danh", "danh");
         COMMON_WORDS.put("cau", "câu");
         COMMON_WORDS.put("hoi", "hỏi");
-        COMMON_WORDS.put("thuc", "thực");
         COMMON_WORDS.put("hanh", "hành");
-        COMMON_WORDS.put("thuyet", "thuyết");
-        COMMON_WORDS.put("trinh", "trình");
-        COMMON_WORDS.put("chuan", "chuẩn");
-        COMMON_WORDS.put("bi", "bị");
-        COMMON_WORDS.put("phan", "phản");
-        COMMON_WORDS.put("bien", "biện");
         COMMON_WORDS.put("nhiem", "nhiệm");
         COMMON_WORDS.put("vu", "vụ");
         COMMON_WORDS.put("khoa", "khoa");
@@ -563,28 +593,23 @@ public class VietnameseTelexHelper implements TextWatcher {
         COMMON_WORDS.put("trung", "trung");
         COMMON_WORDS.put("binh", "bình");
         COMMON_WORDS.put("ung", "ứng");
-        COMMON_WORDS.put("dung", "dụng");
         COMMON_WORDS.put("khoan", "khoản");
         COMMON_WORDS.put("mat", "mật");
         COMMON_WORDS.put("khau", "khẩu");
         COMMON_WORDS.put("lai", "lại");
         COMMON_WORDS.put("bat", "bắt");
-        COMMON_WORDS.put("dau", "đầu");
         COMMON_WORDS.put("trong", "trọng");
         COMMON_WORDS.put("com", "cơm");
         COMMON_WORDS.put("nuoc", "nước");
         COMMON_WORDS.put("day", "dậy");
         COMMON_WORDS.put("giat", "giặt");
-        COMMON_WORDS.put("quan", "quần");
         COMMON_WORDS.put("ao", "áo");
         COMMON_WORDS.put("don", "dọn");
-        COMMON_WORDS.put("dep", "dẹp");
         COMMON_WORDS.put("gap", "gặp");
         COMMON_WORDS.put("ca", "cà");
         COMMON_WORDS.put("phe", "phê");
         COMMON_WORDS.put("que", "quê");
         COMMON_WORDS.put("tham", "thăm");
-        COMMON_WORDS.put("bo", "bố");
         COMMON_WORDS.put("me", "mẹ");
         COMMON_WORDS.put("anh", "anh");
         COMMON_WORDS.put("chi", "chị");

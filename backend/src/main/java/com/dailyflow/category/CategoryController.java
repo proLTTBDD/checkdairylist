@@ -1,5 +1,6 @@
 package com.dailyflow.category;
 
+import com.dailyflow.exception.AccessDeniedException;
 import com.dailyflow.exception.ResourceNotFoundException;
 import com.dailyflow.user.UserRepository;
 import org.springframework.http.HttpStatus;
@@ -33,7 +34,7 @@ public class CategoryController {
         Category c = new Category();
         c.setUser(userRepository.getReferenceById(userId));
         c.setName(req.name().trim());
-        c.setColor(req.color());
+        c.setColor(req.color() != null && !req.color().isBlank() ? req.color() : "#846EB2");
         return CategoryResponse.from(categoryRepository.save(c));
     }
 
@@ -41,8 +42,11 @@ public class CategoryController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(@AuthenticationPrincipal Long userId, @PathVariable Long id) {
         // Chi xoa duoc danh muc cua chinh minh; task thuoc danh muc se duoc DB set category_id = NULL
-        Category c = categoryRepository.findByIdAndUserId(id, userId)
+        Category c = categoryRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Khong tim thay danh muc"));
+        if (!c.getUser().getId().equals(userId)) {
+            throw new AccessDeniedException("Ban khong co quyen xoa danh muc nay");
+        }
         categoryRepository.delete(c);
     }
 }

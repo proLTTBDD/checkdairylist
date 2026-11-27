@@ -84,7 +84,7 @@ public class CategoryActivity extends AppCompatActivity {
                     adapter.notifyDataSetChanged();
                     tvEmpty.setVisibility(items.isEmpty() ? View.VISIBLE : View.GONE);
                 } else {
-                    Toast.makeText(CategoryActivity.this, ApiClient.errorMessage(r), Toast.LENGTH_LONG).show();
+                    handleError(r);
                 }
             }
 
@@ -107,7 +107,6 @@ public class CategoryActivity extends AppCompatActivity {
         box.setPadding(pad, pad / 2, pad, 0);
         box.addView(et);
         box.addView(spColor);
-        final int[] chosen = {0};
         new AlertDialog.Builder(this)
                 .setTitle("Thêm danh mục")
                 .setView(box)
@@ -123,8 +122,7 @@ public class CategoryActivity extends AppCompatActivity {
                                 @Override
                                 public void onResponse(Call<Models.Category> call, Response<Models.Category> r) {
                                     if (r.isSuccessful()) load();
-                                    else Toast.makeText(CategoryActivity.this, ApiClient.errorMessage(r),
-                                            Toast.LENGTH_LONG).show();
+                                    else handleError(r);
                                 }
 
                                 @Override
@@ -142,12 +140,25 @@ public class CategoryActivity extends AppCompatActivity {
                     @Override
                     public void onResponse(Call<Void> call, Response<Void> r) {
                         if (r.isSuccessful()) load();
-                        else Toast.makeText(CategoryActivity.this, ApiClient.errorMessage(r), Toast.LENGTH_LONG).show();
+                        else handleError(r);
                     }
 
                     @Override
                     public void onFailure(Call<Void> call, Throwable t) { networkError(); }
                 })).show();
+    }
+
+    private void handleError(Response<?> r) {
+        if (r.code() == 401) {
+            Toast.makeText(this, "Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại", Toast.LENGTH_LONG).show();
+            new vn.edu.baicuoikynhom5.api.TokenStore(this).clear();
+            android.content.Intent i = new android.content.Intent(this, LoginActivity.class);
+            i.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK | android.content.Intent.FLAG_ACTIVITY_CLEAR_TASK);
+            startActivity(i);
+            finish();
+        } else {
+            Toast.makeText(this, ApiClient.errorMessage(r), Toast.LENGTH_LONG).show();
+        }
     }
 
     private void networkError() {

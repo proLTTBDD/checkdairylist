@@ -1,5 +1,6 @@
 package com.dailyflow.exception;
 
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
@@ -25,12 +26,20 @@ public class GlobalExceptionHandler {
     public ResponseEntity<Map<String, Object>> handleValidation(MethodArgumentNotValidException ex) {
         Map<String, String> errors = new HashMap<>();
         ex.getBindingResult().getAllErrors().forEach(error -> {
-            String field = ((FieldError) error).getField();
+            String field = (error instanceof FieldError fe) ? fe.getField() : error.getObjectName();
             String message = error.getDefaultMessage();
             errors.put(field, message);
         });
         return ResponseEntity.badRequest().body(errorResponse(
             HttpStatus.BAD_REQUEST.value(), "Du lieu khong hop le", errors
+        ));
+    }
+
+    // Loi rang buoc du lieu (vi du user khong con ton tai trong DB)
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<Map<String, Object>> handleDataIntegrity(DataIntegrityViolationException ex) {
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(errorResponse(
+            HttpStatus.CONFLICT.value(), "Du lieu xung dot hoac tham chieu khong hop le", null
         ));
     }
 

@@ -1,6 +1,6 @@
 # CẨM NANG TOÀN DIỆN DỰ ÁN DAILYFLOW & BỘ CÂU HỎI VẤN ĐÁP BẢO VỆ ĐỒ ÁN (NHÓM 5)
 
-> 🎓 **Tài liệu học tập & bảo vệ đồ án:** Dành riêng cho 5 thành viên Nhóm 5. Tài liệu phân tích chuyên sâu từng dòng code, kiến trúc hệ thống, nguyên lý hoạt động và tổng hợp **25 câu hỏi vấn đáp giảng viên hay hỏi nhất** kèm câu trả lời chuẩn 10 điểm.
+> 🎓 **Tài liệu học tập & bảo vệ đồ án:** Dành riêng cho 5 thành viên Nhóm 5. Tài liệu phân tích chuyên sâu từng dòng code, kiến trúc hệ thống, nguyên lý hoạt động và tổng hợp **35 câu hỏi vấn đáp giảng viên hay hỏi nhất** kèm câu trả lời chuẩn 10 điểm.
 
 ---
 
@@ -10,7 +10,7 @@
 3. [Phân tích chi tiết Tầng Android Client](#3-phân-tích-chi-tiết-tầng-android-client)
 4. [Phân tích chi tiết Tầng Backend Spring Boot](#4-phân-tích-chi-tiết-tầng-backend-spring-boot)
 5. [Phân tích chi tiết Tầng Cơ sở dữ liệu & Docker](#5-phân-tích-chi-tiết-tầng-cơ-sở-dữ-liệu--docker)
-6. [Bộ 25 câu hỏi vấn đáp của Giảng viên & Cách trả lời đạt điểm tối đa](#6-bộ-25-câu-hỏi-vấn-đáp-của-giảng-viên)
+6. [Bộ 35 câu hỏi vấn đáp của Giảng viên & Cách trả lời đạt điểm tối đa](#6-bộ-35-câu-hỏi-vấn-đáp-của-giảng-viên)
 7. [Kịch bản Demo chuẩn 5 phút cho buổi chấm điểm](#7-kịch-bản-demo-chuẩn-5-phút)
 
 ---
@@ -58,29 +58,29 @@ Dự án **DailyFlow** được xây dựng theo mô hình **Client - Server (3-
 
 | Thành viên | Phụ trách chính | Các file mã nguồn cần nắm vững | Nhiệm vụ chính khi giảng viên hỏi |
 |---|---|---|---|
-| **Thành viên 1 (Nhóm trưởng)** | Kiến trúc tổng thể, Giao diện Android & Dual Theme | `TaskListActivity.java`, `TaskAdapter.java`, `activity_task_list.xml`, `colors.xml`, `themes.xml` | Trình bày luồng hoạt động UI, cơ chế đổi giao diện Gradient/Tối giản, thanh Quick Add, Checkbox tròn và Star priority. |
-| **Thành viên 2** | Backend REST API & Nghiệp vụ Task | `TaskController.java`, `TaskService.java`, `TaskRepository.java`, `Task.java`, `DashboardController.java` | Giải thích luồng CRUD Task, API thống kê tiến độ hoàn thành Dashboard, validate dữ liệu đầu vào. |
-| **Thành viên 3** | Bảo mật hệ thống (Spring Security & JWT) | `SecurityConfig.java`, `JwtAuthFilter.java`, `JwtService.java`, `AuthService.java`, `TokenStore.java` | Giải thích cơ chế băm mật khẩu BCrypt, quy trình cấp phát - xác minh JWT, lý do tắt CSRF, kiến trúc Stateless. |
-| **Thành viên 4** | Cơ chế Nhắc việc & Thông báo chạy ngầm | `ReminderScheduler.java`, `ReminderReceiver.java`, `NotificationHelper.java`, `TimeUtil.java` | Trình bày cơ chế `AlarmManager.setExactAndAllowWhileIdle()`, NotificationChannel, thông báo hỏi lại sau 15 phút. |
-| **Thành viên 5** | Cơ sở dữ liệu, Docker & Tối ưu hiệu năng | `docker-compose.yml`, `schema.sql`, `application.yml`, `GlobalExceptionHandler.java` | Trình bày cấu trúc bảng, ràng buộc khóa ngoại (CASCADE / SET NULL), Composite Index, xử lý lỗi Exception tập trung. |
+| **Thành viên 1 (Nhóm trưởng)** | Backend nền tảng, Auth & Bảo mật (Spring Security + JWT) | `SecurityConfig.java`, `JwtAuthFilter.java`, `JwtService.java`, `AuthService.java`, `AuthController.java`, `docker-compose.yml` | Giải thích cơ chế băm mật khẩu BCrypt, quy trình cấp phát - xác minh JWT, lý do tắt CSRF, kiến trúc Stateless, cấu hình Docker. |
+| **Thành viên 2** | Android Auth, UI Design System & Dual Theme | `LoginActivity.java`, `RegisterActivity.java`, `TokenStore.java`, `ApiClient.java`, `colors.xml`, `themes.xml` | Trình bày luồng đăng nhập/đăng ký, lưu token SharedPreferences, OkHttp Interceptor gắn Bearer Token, bảng màu Material 3. |
+| **Thành viên 3** | Backend Task API, Database Schema & Exception | `TaskController.java`, `TaskService.java`, `TaskRepository.java`, `Task.java`, `schema.sql`, `GlobalExceptionHandler.java` | Giải thích luồng CRUD Task, kiểm tra quyền sở hữu (403 Forbidden), cấu trúc bảng, khóa ngoại (`CASCADE`/`SET NULL`), Composite Index, xử lý lỗi tập trung. |
+| **Thành viên 4** | Android Task Management, Quick Add & Smart Picker | `TaskListActivity.java`, `TaskEditActivity.java`, `TaskAdapter.java`, `activity_task_list.xml`, `activity_task_edit.xml` | Trình bày luồng thêm/sửa/lọc/tìm kiếm task, Quick Add, Checkbox tròn & Star priority, bộ chọn `MaterialDatePicker`/`MaterialTimePicker`, đổi giao diện Dual Theme. |
+| **Thành viên 5** | Nhắc việc ngầm, Danh mục, Dashboard & Telex | `ReminderScheduler.java`, `ReminderReceiver.java`, `NotificationHelper.java`, `TimeUtil.java`, `VietnameseTelexHelper.java`, `CategoryActivity.java`, `DashboardController.java` | Trình bày cơ chế `AlarmManager.setExactAndAllowWhileIdle()`, NotificationChannel, thông báo hỏi lại sau 15p, quản lý danh mục, thống kê Dashboard, bộ gõ Telex. |
 
 ---
 
 ## 3. PHÂN TÍCH CHI TIẾT TẦNG ANDROID CLIENT
 
 ### 3.1. Các Màn hình (Activities) & Điều hướng
-- **[LoginActivity.java](file:///c:/Users/hienn/AndroidStudioProjects/BaiCuoiKyNhom5/app/src/main/java/vn/edu/baicuoikynhom5/LoginActivity.java)**: Màn hình khởi động mặc định (Launcher). Kiểm tra đăng nhập với email & password. Lưu token và tên người dùng vào `TokenStore`.
-- **[RegisterActivity.java](file:///c:/Users/hienn/AndroidStudioProjects/BaiCuoiKyNhom5/app/src/main/java/vn/edu/baicuoikynhom5/RegisterActivity.java)**: Màn hình đăng ký tài khoản với validation đầy đủ (email hợp lệ, username 3-50 ký tự, mật khẩu ≥ 6 ký tự).
-- **[TaskListActivity.java](file:///c:/Users/hienn/AndroidStudioProjects/BaiCuoiKyNhom5/app/src/main/java/vn/edu/baicuoikynhom5/TaskListActivity.java)**: **Màn hình trung tâm của ứng dụng**:
-  - Tích hợp thanh **Quick Add** (`+ Add a task...`): Thêm việc ngay trong 1 giây mà không cần rời màn hình.
-  - Phân số đếm thời gian thực: Hiển thị dạng `0/9`, `2/3` theo đúng ảnh mẫu.
-  - Bộ lọc chip ngang: `Tất cả`, `Hôm nay`, `⭐ Quan trọng`, `Chưa xong`, `Đã xong`.
+- **[LoginActivity.java](../app/src/main/java/vn/edu/baicuoikynhom5/LoginActivity.java)**: Màn hình khởi động mặc định (Launcher). Kiểm tra đăng nhập với email & password. Lưu token và tên người dùng vào `TokenStore`.
+- **[RegisterActivity.java](../app/src/main/java/vn/edu/baicuoikynhom5/RegisterActivity.java)**: Màn hình đăng ký tài khoản với validation đầy đủ (email hợp lệ, username 3-50 ký tự, mật khẩu ≥ 6 ký tự).
+- **[TaskListActivity.java](../app/src/main/java/vn/edu/baicuoikynhom5/TaskListActivity.java)**: **Màn hình trung tâm của ứng dụng**:
+  - Tích hợp thanh **Quick Add** (`Thêm nhanh công việc...`): Thêm việc ngay trong 1 giây mà không cần rời màn hình.
+  - Phân số đếm thời gian thực: Hiển thị dạng `0/9`, `2/3` theo đúng thiết kế mẫu.
+  - Bộ lọc chip ngang: `Tất cả`, `Hôm nay`, `⭐ Quan trọng`, `Chưa xong`, `Đã hoàn thành`.
   - Thanh tìm kiếm từ khóa trực tiếp (`layoutSearchBox`) xuất hiện khi bấm icon kính lúp.
   - Hỗ trợ **Dual Theme**: Cho phép người dùng chuyển đổi tức thì giữa phong cách **Mộng mơ (Pastel Gradient)** và **Tối giản (Minimalist Light)** qua menu `...`. Lựa chọn được lưu bền vững qua `store.isGradientTheme()`.
-- **[TaskEditActivity.java](file:///c:/Users/hienn/AndroidStudioProjects/BaiCuoiKyNhom5/app/src/main/java/vn/edu/baicuoikynhom5/TaskEditActivity.java)**: Màn hình thêm / sửa công việc nâng cao (chọn giờ chi tiết bằng `MaterialTimePicker`, chọn ngày bằng `MaterialDatePicker`, gán danh mục, chọn mức ưu tiên).
-- **[CategoryActivity.java](file:///c:/Users/hienn/AndroidStudioProjects/BaiCuoiKyNhom5/app/src/main/java/vn/edu/baicuoikynhom5/CategoryActivity.java)**: Màn hình quản lý danh mục (tạo mới với mã màu, xóa danh mục).
+- **[TaskEditActivity.java](../app/src/main/java/vn/edu/baicuoikynhom5/TaskEditActivity.java)**: Màn hình thêm / sửa công việc nâng cao (chọn giờ chi tiết bằng `MaterialTimePicker`, chọn ngày bằng `MaterialDatePicker`, gán danh mục, chọn mức ưu tiên).
+- **[CategoryActivity.java](../app/src/main/java/vn/edu/baicuoikynhom5/CategoryActivity.java)**: Màn hình quản lý danh mục (tạo mới với mã màu, xóa danh mục).
 
-### 3.2. Thẻ Công việc ([item_task.xml](file:///c:/Users/hienn/AndroidStudioProjects/BaiCuoiKyNhom5/app/src/main/res/layout/item_task.xml)) & [TaskAdapter.java](file:///c:/Users/hienn/AndroidStudioProjects/BaiCuoiKyNhom5/app/src/main/java/vn/edu/baicuoikynhom5/TaskAdapter.java)
+### 3.2. Thẻ Công việc ([item_task.xml](../app/src/main/res/layout/item_task.xml)) & [TaskAdapter.java](../app/src/main/java/vn/edu/baicuoikynhom5/TaskAdapter.java)
 - **Checkbox tròn màu tím (`btnToggle`)**:
   - Trạng thái chưa xong: Hiển thị vòng tròn rỗng viền tím (`bg_circle_outline.xml`).
   - Trạng thái hoàn thành: Vòng tròn tím đặc (`bg_circle_checked.xml`) có icon tích trắng (`ic_check.xml`), tiêu đề được gạch ngang (`STRIKE_THRU_TEXT_FLAG`) và mờ màu chữ.
@@ -96,7 +96,7 @@ Dự án **DailyFlow** được xây dựng theo mô hình **Client - Server (3-
   4. Các việc đã hoàn thành (`DONE`) xếp xuống cuối cùng.
 
 ### 3.3. Cơ chế Canh giờ & Chuông báo thức
-- **File phụ trách**: [ReminderScheduler.java](file:///c:/Users/hienn/AndroidStudioProjects/BaiCuoiKyNhom5/app/src/main/java/vn/edu/baicuoikynhom5/reminder/ReminderScheduler.java), [ReminderReceiver.java](file:///c:/Users/hienn/AndroidStudioProjects/BaiCuoiKyNhom5/app/src/main/java/vn/edu/baicuoikynhom5/reminder/ReminderReceiver.java), [NotificationHelper.java](file:///c:/Users/hienn/AndroidStudioProjects/BaiCuoiKyNhom5/app/src/main/java/vn/edu/baicuoikynhom5/reminder/NotificationHelper.java).
+- **File phụ trách**: [ReminderScheduler.java](../app/src/main/java/vn/edu/baicuoikynhom5/reminder/ReminderScheduler.java), [ReminderReceiver.java](../app/src/main/java/vn/edu/baicuoikynhom5/reminder/ReminderReceiver.java), [NotificationHelper.java](../app/src/main/java/vn/edu/baicuoikynhom5/reminder/NotificationHelper.java).
 - **Nguyên lý hoạt động**:
   - Dùng `AlarmManager.setExactAndAllowWhileIdle()` để đặt lịch với hệ điều hành Android. Phương thức này đảm bảo thiết bị dù đang ở chế độ ngủ sâu tiết kiệm pin (Doze Mode) vẫn được đánh thức chính xác từng mili-giây.
   - Khi đến giờ hẹn, Android kích hoạt `ReminderReceiver` (kế thừa `BroadcastReceiver`). Receiver gọi `NotificationHelper` bắn thông báo lên màn hình với kênh thông báo có độ ưu tiên cao (`IMPORTANCE_HIGH`), phát nhạc chuông và rung.
@@ -116,34 +116,35 @@ Dự án **DailyFlow** được xây dựng theo mô hình **Client - Server (3-
    - Kiểm tra quyền sở hữu dữ liệu: Người dùng chỉ được sửa/xóa task hoặc category do chính mình tạo ra (`task.getUser().getId().equals(userId)`), nếu vi phạm bắn ngoại lệ `AccessDeniedException` (HTTP 403).
 3. **Repository Layer (`com.dailyflow.*.Repository`)**:
    - Kế thừa `JpaRepository<T, ID>` của Spring Data JPA.
-   - Định nghĩa các Derived Query Methods: `findByUserIdAndTaskDate`, `countByUserIdAndTaskDateAndStatus`,... được tự động sinh câu truy vấn SQL tối ưu mà không cần viết SQL thủ công.
+   - Định nghĩa các Derived Query Methods: `findByUserIdOrderByIdAsc`, `countByUserIdAndTaskDateAndStatus`,... và JPQL `@Query` lọc động trong `TaskRepository.search(...)`.
 
 ### 4.2. Bảo mật Spring Security & JWT
-- **Lớp bảo vệ [SecurityConfig.java](file:///c:/Users/hienn/AndroidStudioProjects/BaiCuoiKyNhom5/backend/src/main/java/com/dailyflow/security/SecurityConfig.java)**:
+- **Lớp bảo vệ [SecurityConfig.java](../backend/src/main/java/com/dailyflow/security/SecurityConfig.java)**:
   - Cấu hình `SessionCreationPolicy.STATELESS`: Server không lưu trữ session trong RAM, giúp hệ thống chịu tải cao và mở rộng dễ dàng (Scalable).
   - Tắt CSRF (`csrf.disable()`): Vì Mobile App giao tiếp qua Token trong HTTP Header, không dùng Cookie nên miễn nhiễm với tấn công CSRF.
   - Phân quyền endpoint:
     - `/api/v1/health`: `permitAll()` (cho phép kiểm tra sức khỏe hệ thống).
     - `/api/v1/auth/**`: `permitAll()` (cho phép người dùng đăng ký, đăng nhập).
     - Mọi endpoint khác: Bắt buộc phải có token hợp lệ (`authenticated()`).
-- **Bộ lọc [JwtAuthFilter.java](file:///c:/Users/hienn/AndroidStudioProjects/BaiCuoiKyNhom5/backend/src/main/java/com/dailyflow/security/JwtAuthFilter.java)**:
+- **Bộ lọc [JwtAuthFilter.java](../backend/src/main/java/com/dailyflow/security/JwtAuthFilter.java)**:
   - Chặn mọi request trước khi vào Controller (`addFilterBefore(..., UsernamePasswordAuthenticationFilter.class)`).
   - Đọc Header `Authorization`, tách lấy chuỗi Token sau tiền tố `Bearer `.
   - Dùng `JwtService` để kiểm tra chữ ký HMAC-SHA256 và thời hạn sử dụng (24 giờ).
-  - Nạp đối tượng `UserPrincipal` vào `SecurityContextHolder`.
+  - Nạp trực tiếp `Long userId` làm principal vào `UsernamePasswordAuthenticationToken` trong `SecurityContextHolder`.
 
-### 4.3. Xử lý ngoại lệ tập trung ([GlobalExceptionHandler.java](file:///c:/Users/hienn/AndroidStudioProjects/BaiCuoiKyNhom5/backend/src/main/java/com/dailyflow/exception/GlobalExceptionHandler.java))
-Thay vì để lộ stacktrace lỗi kỹ thuật thô ra phía client, toàn bộ Exception được chuyển đổi thành cấu trúc JSON chuẩn `ErrorResponse`:
-- `MethodArgumentNotValidException` ➔ Trả HTTP `400 Bad Request` kèm thông báo tiếng Việt dễ hiểu.
-- `ResourceNotFoundException` ➔ Trả HTTP `404 Not Found` khi không tìm thấy Task hoặc Category.
+### 4.3. Xử lý ngoại lệ tập trung ([GlobalExceptionHandler.java](../backend/src/main/java/com/dailyflow/exception/GlobalExceptionHandler.java))
+Thay vì để lộ stacktrace lỗi kỹ thuật thô ra phía client, toàn bộ Exception được chuyển đổi thành cấu trúc JSON chuẩn (`status`, `message`, `timestamp`, và `errors` nếu có lỗi từng field):
+- `MethodArgumentNotValidException` ➔ Trả HTTP `400 Bad Request` kèm thông báo lỗi từng trường.
+- `UnauthorizedException` ➔ Trả HTTP `401 Unauthorized` khi sai email hoặc mật khẩu.
 - `AccessDeniedException` ➔ Trả HTTP `403 Forbidden` khi cố tình thao tác dữ liệu của tài khoản khác.
-- `DuplicateKeyException` / Trùng lặp email ➔ Trả HTTP `409 Conflict`.
+- `ResourceNotFoundException` ➔ Trả HTTP `404 Not Found` khi không tìm thấy Task hoặc Category.
+- `ConflictException` / `DataIntegrityViolationException` ➔ Trả HTTP `409 Conflict` khi trùng email/username hoặc vi phạm ràng buộc DB.
 
 ---
 
 ## 5. PHÂN TÍCH CHI TIẾT TẦNG CƠ SỞ DỮ LIỆU & DOCKER
 
-### 5.1. Thiết kế Cơ sở dữ liệu ([schema.sql](file:///c:/Users/hienn/AndroidStudioProjects/BaiCuoiKyNhom5/database/schema.sql))
+### 5.1. Thiết kế Cơ sở dữ liệu ([schema.sql](../database/schema.sql))
 Bao gồm 3 bảng quan hệ chuẩn hóa 3NF:
 1. **Bảng `users`**:
    - `id` (BIGINT, PK, Auto Increment).
@@ -174,14 +175,14 @@ Bao gồm 3 bảng quan hệ chuẩn hóa 3NF:
   - `INDEX idx_tasks_user_date (user_id, task_date)`: Tối ưu cực nhanh câu lệnh lọc công việc theo ngày của từng người dùng (`SELECT * FROM tasks WHERE user_id = ? AND task_date = ?`).
   - `INDEX idx_tasks_user_status (user_id, status)`: Tối ưu cho thanh thống kê Dashboard đếm số việc cần làm và đã xong.
 
-### 5.3. Docker Compose ([docker-compose.yml](file:///c:/Users/hienn/AndroidStudioProjects/BaiCuoiKyNhom5/docker-compose.yml))
+### 5.3. Docker Compose ([docker-compose.yml](../docker-compose.yml))
 - Sử dụng Image chính thức `mysql:8.4` (LTS mới nhất).
 - Cơ chế Volume bền vững (`dailyflow_data:/var/lib/mysql`): Đảm bảo khi tắt máy tính hoặc khởi động lại container thì dữ liệu người dùng không bị mất.
 - Healthcheck tự động: Kiểm tra `mysqladmin ping -h localhost` định kỳ 5 giây một lần.
 
 ---
 
-## 6. TRỌN BỘ 35 CÂU HỎI VẤN ĐÁP CỦA GIẢNG VIÊN & ĐÁP ÁN CHUẨN 10 ĐIỂM
+## 6. BỘ 35 CÂU HỎI VẤN ĐÁP CỦA GIẢNG VIÊN & ĐÁP ÁN CHUẨN 10 ĐIỂM
 
 ### 📌 NHÓM 1: KIẾN TRÚC TỔNG THỂ & MÔ HÌNH MẠNG (CÂU 1 - 5)
 
@@ -213,10 +214,10 @@ Bao gồm 3 bảng quan hệ chuẩn hóa 3NF:
 - **💡 Câu trả lời chuẩn 10 điểm:**
   Dạ, khi chạy trên điện thoại thật, điện thoại và máy tính chạy backend phải kết nối chung một mạng Wi-Fi (LAN). Khi đó Base URL sẽ được đổi thành địa chỉ IP mạng nội bộ của máy tính (ví dụ: `http://192.168.1.15:8080/api/v1/`). Đồng thời cần cấu hình Inbound Rules mở cổng `8080` trên Windows Firewall để máy tính cho phép điện thoại kết nối vào.
 
-#### **Câu 5: Tại sao từ Android 9 (API 28) trở lên cần file network_security_config.xml?**
+#### **Câu 5: Tại sao từ Android 9 (API 28) trở lên cần cấu hình `usesCleartextTraffic` khi kết nối HTTP cục bộ?**
 - **🎯 Trọng tâm kiểm tra:** Kiểm tra kiến thức về chính sách bảo mật mạng của Android (Cleartext Traffic).
 - **💡 Câu trả lời chuẩn 10 điểm:**
-  Dạ, từ Android 9 trở lên, Google mặc định chặn toàn bộ lưu lượng HTTP không mã hóa (Cleartext Traffic) để bắt buộc ứng dụng dùng HTTPS nhằm chống tấn công nghe lén (Man-in-the-middle). Tuy nhiên, trong môi trường phát triển cục bộ, Backend chạy qua HTTP thường. Do đó, nhóm khai báo file `res/xml/network_security_config.xml` và trỏ vào `AndroidManifest.xml` với cấu hình `cleartextTrafficPermitted="true"` cho domain `10.0.2.2` để app kết nối được backend mà không bị lỗi mạng.
+  Dạ, từ Android 9 trở lên, Google mặc định chặn toàn bộ lưu lượng HTTP không mã hóa (Cleartext Traffic) để bắt buộc ứng dụng dùng HTTPS nhằm chống tấn công nghe lén (Man-in-the-middle). Tuy nhiên, trong môi trường phát triển cục bộ, Backend chạy qua HTTP thường (`http://10.0.2.2:8080`). Do đó, nhóm khai báo thuộc tính `android:usesCleartextTraffic="true"` trong thẻ `<application>` của file `AndroidManifest.xml` để app kết nối được backend dev mà không bị lỗi mạng. Khi đưa lên môi trường Production thực tế sẽ chuyển sang HTTPS và bỏ cờ này (hoặc dùng `network_security_config.xml` giới hạn domain cụ thể).
 
 ---
 
@@ -350,7 +351,7 @@ Bao gồm 3 bảng quan hệ chuẩn hóa 3NF:
 #### **Câu 22: Bộ gõ Tiếng Việt Telex tích hợp sẵn trong ứng dụng giải quyết vấn đề gì?**
 - **🎯 Trọng tâm kiểm tra:** Kiểm tra khả năng phát hiện vấn đề thực tế và tự xây dựng giải pháp.
 - **💡 Câu trả lời chuẩn 10 điểm:**
-  Dạ, khi chạy máy ảo Android Emulator, bàn phím máy tính thường không truyền được ký tự tiếng Việt có dấu từ Unikey/EVKey vào ô nhập liệu của Android. Nhóm em đã tự xây dựng bộ xử lý băm ký tự Telex trực tiếp bằng `TextWatcher` trong file [VietnameseTelexHelper.java](file:///c:/Users/hienn/AndroidStudioProjects/BaiCuoiKyNhom5/app/src/main/java/vn/edu/baicuoikynhom5/VietnameseTelexHelper.java). Nhờ đó, người dùng gõ phím từ bàn phím máy tính (ví dụ `hocj` -> `học`, `ddi` -> `đi`) trên máy ảo vẫn hiển thị tiếng Việt có dấu 100% mượt mà.
+  Dạ, khi chạy máy ảo Android Emulator, bàn phím máy tính thường không truyền được ký tự tiếng Việt có dấu từ Unikey/EVKey vào ô nhập liệu của Android. Nhóm em đã tự xây dựng bộ xử lý băm ký tự Telex trực tiếp bằng `TextWatcher` trong file [VietnameseTelexHelper.java](../app/src/main/java/vn/edu/baicuoikynhom5/VietnameseTelexHelper.java). Nhờ đó, người dùng gõ phím từ bàn phím máy tính (ví dụ `hocj` -> `học`, `ddi` -> `đi`) trên máy ảo vẫn hiển thị tiếng Việt có dấu 100% mượt mà.
 
 #### **Câu 23: Làm thế nào để tránh tình trạng rò rỉ bộ nhớ (Memory Leak) khi sử dụng Context trong Android?**
 - **🎯 Trọng tâm kiểm tra:** Kiểm tra kiến thức quản lý vòng đời ứng dụng Android (Memory Management).
@@ -386,9 +387,11 @@ Bao gồm 3 bảng quan hệ chuẩn hóa 3NF:
   - Nhóm em tạo kênh thông báo với ID `dailyflow_reminder`, đặt độ ưu tiên `IMPORTANCE_HIGH` để thông báo xuất hiện dạng biểu ngữ nổi trên cùng màn hình (Heads-up notification) kèm nhạc chuông và rung.
 
 #### **Câu 27: Khi người dùng khởi động lại điện thoại (Reboot), các lịch hẹn báo thức có bị mất không? Cách giải quyết?**
-- **🎯 Trọng tâm kiểm tra:** Kiểm tra kiến thức xử lý sự kiện BOOT_COMPLETED trong Android.
+- **🎯 Trọng tâm kiểm tra:** Kiểm tra kiến thức xử lý sự kiện `BOOT_COMPLETED` trong Android.
 - **💡 Câu trả lời chuẩn 10 điểm:**
-  Dạ, mặc định của hệ điều hành Android là khi thiết bị tắt nguồn hoặc khởi động lại, toàn bộ các lịch hẹn trong AlarmManager sẽ bị hệ điều hành xóa sạch. Để khắc phục triệt để, ta đăng ký BroadcastReceiver lắng nghe sự kiện `android.intent.action.BOOT_COMPLETED`. Khi máy vừa khởi động xong, Receiver này sẽ được kích hoạt, gọi API lấy danh sách các việc chưa hoàn thành và nạp lại lịch hẹn vào AlarmManager.
+  Dạ, mặc định của hệ điều hành Android là khi thiết bị tắt nguồn hoặc khởi động lại, toàn bộ các lịch hẹn trong `AlarmManager` sẽ bị hệ điều hành xóa sạch.
+  - Trong phiên bản hiện tại, khi người dùng mở lại app, `TaskListActivity.onResume()` sẽ tải lại danh sách task và gọi `ReminderScheduler.scheduleAll()` để đặt lại các báo thức.
+  - Để tự động đặt lại ngay cả khi người dùng chưa mở app sau khi reboot (hướng nâng cấp tiếp theo), ta đăng ký thêm quyền `RECEIVE_BOOT_COMPLETED` và một `BroadcastReceiver` lắng nghe `android.intent.action.BOOT_COMPLETED` để gọi API lấy các việc chưa xong và nạp lại vào `AlarmManager`.
 
 #### **Câu 28: Làm thế nào để ứng dụng cảnh báo công việc quá hạn ngay khi người dùng vừa mở app?**
 - **🎯 Trọng tâm kiểm tra:** Kiểm tra cách tận dụng vòng đời Activity (Lifecycle onResume).
@@ -416,7 +419,7 @@ Bao gồm 3 bảng quan hệ chuẩn hóa 3NF:
 #### **Câu 31: Retrofit Interceptor hoạt động như thế nào trong dự án?**
 - **🎯 Trọng tâm kiểm tra:** Kiểm tra kiến thức về kiến trúc Middleware mạng trong Android.
 - **💡 Câu trả lời chuẩn 10 điểm:**
-  Dạ, trong [ApiClient.java](file:///c:/Users/hienn/AndroidStudioProjects/BaiCuoiKyNhom5/app/src/main/java/vn/edu/baicuoikynhom5/api/ApiClient.java), nhóm cấu hình một `Interceptor` cho OkHttpClient:
+  Dạ, trong [ApiClient.java](../app/src/main/java/vn/edu/baicuoikynhom5/api/ApiClient.java), nhóm cấu hình một `Interceptor` cho OkHttpClient:
   - Trước khi bất kỳ request nào được gửi đi, Interceptor sẽ can thiệp vào request, lấy token hiện tại từ `TokenStore`.
   - Nếu token tồn tại, Interceptor tự động thêm header `Authorization: Bearer <token>` vào request. Nhờ đó, lập trình viên không cần phải gán token thủ công ở từng phương thức API.
 
@@ -424,7 +427,7 @@ Bao gồm 3 bảng quan hệ chuẩn hóa 3NF:
 - **🎯 Trọng tâm kiểm tra:** Kiểm tra tính an toàn thông tin và dọn dẹp tài nguyên khi logout.
 - **💡 Câu trả lời chuẩn 10 điểm:**
   Dạ, trong hàm `logout()` của `TaskListActivity`:
-  1. Hủy toàn bộ các lịch hẹn báo thức đang chờ trong hệ điều hành (`ReminderScheduler.cancelAll()`) để tránh việc tài khoản cũ đổ chuông khi đã đăng xuất.
+  1. Duyệt qua `allTasks` để hủy toàn bộ các lịch hẹn báo thức đang chờ trong hệ điều hành (`ReminderScheduler.cancel(this, t.id)`) và hủy thông báo quá hạn (`NotificationHelper.cancel(this, 8888)`) để tránh việc tài khoản cũ đổ chuông khi đã đăng xuất.
   2. Xóa sạch dữ liệu phiên và JWT token trong `TokenStore` (`store.clear()`).
   3. Điều hướng người dùng quay trở lại màn hình `LoginActivity` và kết thúc Activity hiện tại (`finish()`).
 
@@ -473,8 +476,8 @@ Bao gồm 3 bảng quan hệ chuẩn hóa 3NF:
   - Chỉ cho giảng viên thấy phân số đếm công việc (ví dụ `2/3`).
 
 - **Phút 03 (Thử tính năng Thêm nhanh & Gắn sao 1 chạm):**
-  - Nhập vào ô `+ Add a task...` chữ *"Nộp đồ án Nhóm 5"*, bấm `Enter` trên bàn phím. Thẻ mới xuất hiện ngay trên đầu với vòng tròn rỗng tím, phân số nhảy lên `2/4`.
-  - Bấm vào biểu tượng Ngôi sao của việc vừa tạo: Ngôi sao sáng màu tím đặc (High Priority) cực kỳ ấn tượng.
+  - Nhập vào ô `Thêm nhanh công việc...` chữ *"Nộp đồ án Nhóm 5"*, bấm `Enter` trên bàn phím. Thẻ mới xuất hiện ngay trong danh sách với vòng tròn rỗng tím, phân số tổng tăng lên 1.
+  - Bấm vào biểu tượng Ngôi sao của việc vừa tạo: Ngôi sao sáng màu tím đặc (High Priority) và thẻ công việc tự động được ưu tiên đẩy lên đầu danh sách.
 
 - **Phút 04 (Hoàn thành việc & Đổi phong cách Giao diện):**
   - Bấm vào vòng tròn của việc vừa tạo: Vòng tròn lập tức chuyển thành tím đặc có dấu tích trắng, chữ tự động gạch ngang và phân số cập nhật thành `3/4`.

@@ -1,4 +1,4 @@
-﻿# Hợp đồng API DailyFlow v1.0
+# Hợp đồng API DailyFlow v1.0
 
 **Base URL**: `http://localhost:8080/api/v1` (development)
 **Format**: JSON
@@ -35,10 +35,12 @@ TODO | IN_PROGRESS | DONE
 |---|---|
 | 200 | Thành công |
 | 201 | Tạo mới thành công |
+| 204 | Xóa thành công (No Content) |
 | 400 | Dữ liệu đầu vào sai |
 | 401 | Chưa xác thực (thiếu hoặc sai token) |
-| 403 | Không có quyền truy cập |
+| 403 | Không có quyền truy cập (thao tác dữ liệu của người dùng khác) |
 | 404 | Không tìm thấy tài nguyên |
+| 409 | Dữ liệu bị trùng (ví dụ email hoặc username đã tồn tại) |
 | 500 | Lỗi hệ thống |
 
 ### Định dạng lỗi chuẩn
@@ -89,12 +91,13 @@ Kiểm tra Backend và database đang hoạt động.
 **Response 201:**
 ```json
 {
-  "message": "Đăng ký thành công",
+  "message": "Dang ky thanh cong",
   "user": {
     "id": 1,
     "username": "nguyen_van_a",
     "email": "nguyenvana@email.com",
-    "fullName": "Nguyễn Văn A"
+    "fullName": "Nguyễn Văn A",
+    "createdAt": "2026-10-25T10:00:00"
   }
 }
 ```
@@ -162,6 +165,7 @@ Lấy danh sách công việc của người dùng hiện tại.
     "title": "Học Java Spring Boot",
     "description": "Ôn tập REST API",
     "taskDate": "2026-10-25",
+    "taskTime": "14:30:00",
     "priority": "HIGH",
     "status": "TODO",
     "categoryId": 1,
@@ -183,16 +187,18 @@ Tạo công việc mới.
   "title": "Học Java Spring Boot",
   "description": "Ôn tập REST API",
   "taskDate": "2026-10-25",
+  "taskTime": "14:30",
   "priority": "HIGH",
   "status": "TODO",
   "categoryId": 1
 }
 ```
+*(Ghi chú: `taskTime` định dạng `HH:mm` hoặc `HH:mm:ss`, có thể để `null` nếu là việc cả ngày; `priority` mặc định `MEDIUM`, `status` mặc định `TODO`.)*
 
 **Response 201:** Task vừa tạo.
 
 ### PUT /api/v1/tasks/{id}
-Cập nhật toàn bộ thông tin công việc.
+Cập nhật thông tin công việc (giữ nguyên `priority`/`status` cũ nếu không gửi lên).
 
 ### PATCH /api/v1/tasks/{id}/status
 Cập nhật trạng thái nhanh.
@@ -219,6 +225,26 @@ Lấy danh mục của người dùng hiện tại.
   { "id": 2, "name": "Công việc", "color": "#2196F3" }
 ]
 ```
+
+### POST /api/v1/categories
+Tạo danh mục mới.
+
+**Request:**
+```json
+{
+  "name": "Sức khỏe",
+  "color": "#EC407A"
+}
+```
+*(Ghi chú: `color` theo định dạng `#RRGGBB`, nếu bỏ trống mặc định `#846EB2`.)*
+
+**Response 201:**
+```json
+{ "id": 4, "name": "Sức khỏe", "color": "#EC407A" }
+```
+
+### DELETE /api/v1/categories/{id}
+Xóa danh mục của chính mình (**Response 204**). Các công việc thuộc danh mục này vẫn được giữ lại (`category_id = NULL`).
 
 ---
 

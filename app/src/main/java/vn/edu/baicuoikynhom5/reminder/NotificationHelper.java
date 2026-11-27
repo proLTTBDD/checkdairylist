@@ -44,7 +44,8 @@ public class NotificationHelper {
         ch.setSound(sound, new AudioAttributes.Builder()
                 .setUsage(AudioAttributes.USAGE_NOTIFICATION)
                 .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build());
-        context.getSystemService(NotificationManager.class).createNotificationChannel(ch);
+        NotificationManager nm = context.getSystemService(NotificationManager.class);
+        if (nm != null) nm.createNotificationChannel(ch);
     }
 
     public static void show(Context context, long taskId, String title, int type) {
@@ -75,7 +76,8 @@ public class NotificationHelper {
                     .addAction(R.drawable.ic_clock, "Nhắc lại sau 15 phút",
                             actionIntent(context, ACTION_SNOOZE, taskId, title, 2));
         }
-        context.getSystemService(NotificationManager.class).notify(id, b.build());
+        NotificationManager nm = context.getSystemService(NotificationManager.class);
+        if (nm != null) nm.notify(id, b.build());
     }
 
     private static PendingIntent actionIntent(Context c, String action, long taskId, String title, int salt) {
@@ -107,10 +109,12 @@ public class NotificationHelper {
                 .setCategory(NotificationCompat.CATEGORY_REMINDER)
                 .setDefaults(NotificationCompat.DEFAULT_ALL);
 
-        context.getSystemService(NotificationManager.class).notify(id, b.build());
+        NotificationManager nm = context.getSystemService(NotificationManager.class);
+        if (nm != null) nm.notify(id, b.build());
     }
 
     public static void cancel(Context context, long taskId) {
-        context.getSystemService(NotificationManager.class).cancel((int) taskId);
+        NotificationManager nm = context.getSystemService(NotificationManager.class);
+        if (nm != null) nm.cancel((int) taskId);
     }
 }

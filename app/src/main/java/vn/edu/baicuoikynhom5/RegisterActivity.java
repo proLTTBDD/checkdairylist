@@ -1,6 +1,7 @@
 package vn.edu.baicuoikynhom5;
 
 import android.os.Bundle;
+import android.util.Patterns;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.Toast;
@@ -33,11 +34,32 @@ public class RegisterActivity extends AppCompatActivity {
     }
 
     private void register() {
-        Models.RegisterRequest body = new Models.RegisterRequest(
-                etUsername.getText().toString().trim(),
-                etEmail.getText().toString().trim(),
-                etPassword.getText().toString(),
-                etFullName.getText().toString().trim());
+        String fullName = etFullName.getText().toString().trim();
+        String username = etUsername.getText().toString().trim();
+        String email = etEmail.getText().toString().trim();
+        String password = etPassword.getText().toString();
+
+        if (username.isEmpty() || email.isEmpty() || password.isEmpty()) {
+            Toast.makeText(this, "Vui lòng nhập đầy đủ tên đăng nhập, email và mật khẩu", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        if (!username.matches("^[A-Za-z0-9_.]{3,50}$")) {
+            etUsername.setError("Tên đăng nhập 3–50 ký tự, chỉ gồm chữ, số, _ và .");
+            etUsername.requestFocus();
+            return;
+        }
+        if (!Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
+            etEmail.setError("Email không đúng định dạng");
+            etEmail.requestFocus();
+            return;
+        }
+        if (password.length() < 6 || password.length() > 72) {
+            etPassword.setError("Mật khẩu phải từ 6 đến 72 ký tự");
+            etPassword.requestFocus();
+            return;
+        }
+
+        Models.RegisterRequest body = new Models.RegisterRequest(username, email, password, fullName);
         btnRegister.setEnabled(false);
         ApiClient.get(this).register(body).enqueue(new Callback<Models.RegisterResponse>() {
             @Override

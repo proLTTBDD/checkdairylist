@@ -1,7 +1,5 @@
 package vn.edu.baicuoikynhom5.api;
 
-import java.util.List;
-
 /** Cac lop du lieu khop voi JSON cua backend (docs/API.md). */
 public class Models {
 
@@ -88,9 +86,5 @@ public class Models {
         public int inProgress;
         public int done;
         public int completionRate;
-    }
-
-    public static class TaskList {
-        public List<Task> items;
     }
 }

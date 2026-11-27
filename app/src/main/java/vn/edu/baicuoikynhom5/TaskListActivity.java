@@ -72,7 +72,7 @@ public class TaskListActivity extends AppCompatActivity implements TaskAdapter.L
     private View layoutSearchBox;
     private ProgressBar pbQuickAdd;
     private View tvEmpty;
-    private ImageView ivEmptyIcon;
+    private ImageView ivEmptyIcon, ivSearchIcon;
     private TextView tvEmptyTitle, tvEmptySub;
 
     private TextView tvAppTitle, tvCategoryTitle, tvTaskCount;
@@ -142,6 +142,7 @@ public class TaskListActivity extends AppCompatActivity implements TaskAdapter.L
         chipGroup = findViewById(R.id.chipGroup);
         tvEmpty = findViewById(R.id.tvEmpty);
         ivEmptyIcon = findViewById(R.id.ivEmptyIcon);
+        ivSearchIcon = findViewById(R.id.ivSearchIcon);
         tvEmptyTitle = findViewById(R.id.tvEmptyTitle);
         tvEmptySub = findViewById(R.id.tvEmptySub);
 
@@ -271,6 +272,12 @@ public class TaskListActivity extends AppCompatActivity implements TaskAdapter.L
             etQuickTask.setTextColor(Color.WHITE);
             etQuickTask.setHintTextColor(Color.parseColor("#B3FFFFFF"));
 
+            layoutSearchBox.setBackgroundResource(R.drawable.bg_quick_add_glass);
+            ivSearchIcon.setColorFilter(Color.WHITE);
+            btnCloseSearch.setColorFilter(Color.WHITE);
+            etSearchQuery.setTextColor(Color.WHITE);
+            etSearchQuery.setHintTextColor(Color.parseColor("#CCFFFFFF"));
+
             ivEmptyIcon.setColorFilter(Color.WHITE);
             tvEmptyTitle.setTextColor(Color.WHITE);
             tvEmptySub.setTextColor(Color.parseColor("#E6FFFFFF"));
@@ -297,6 +304,12 @@ public class TaskListActivity extends AppCompatActivity implements TaskAdapter.L
             btnAddQuick.setColorFilter(primary);
             etQuickTask.setTextColor(textPrimary);
             etQuickTask.setHintTextColor(textMuted);
+
+            layoutSearchBox.setBackgroundResource(R.drawable.bg_quick_add_light);
+            ivSearchIcon.setColorFilter(primary);
+            btnCloseSearch.setColorFilter(textSec);
+            etSearchQuery.setTextColor(textPrimary);
+            etSearchQuery.setHintTextColor(textMuted);
 
             ivEmptyIcon.setColorFilter(textMuted);
             tvEmptyTitle.setTextColor(textPrimary);
@@ -458,7 +471,9 @@ public class TaskListActivity extends AppCompatActivity implements TaskAdapter.L
         if (filterCategoryName != null) {
             tvCategoryTitle.setText(filterCategoryName);
         } else if (filterDate != null) {
-            tvCategoryTitle.setText("Hôm nay");
+            tvCategoryTitle.setText(TimeUtil.today().equals(filterDate)
+                    ? "Hôm nay"
+                    : "Ngày " + TimeUtil.prettyDate(filterDate));
         } else if (filterStarred) {
             tvCategoryTitle.setText("Quan trọng");
         } else {
@@ -472,7 +487,8 @@ public class TaskListActivity extends AppCompatActivity implements TaskAdapter.L
     /** Click 1 cham nut Star de danh dau viec quan trong (High Priority) */
     @Override
     public void onStarClick(Models.Task task) {
-        String newPriority = "HIGH".equals(task.priority) ? "MEDIUM" : "HIGH";
+        final String oldPriority = task.priority;
+        final String newPriority = "HIGH".equals(task.priority) ? "MEDIUM" : "HIGH";
 
         Models.TaskRequest req = new Models.TaskRequest();
         req.title = task.title;
@@ -483,9 +499,9 @@ public class TaskListActivity extends AppCompatActivity implements TaskAdapter.L
         req.categoryId = task.categoryId;
         req.priority = newPriority;
 
-        // Cap nhat ngay tren giao dien
+        // Cap nhat ngay tren giao dien va sap xep / loc lai
         task.priority = newPriority;
-        adapter.notifyDataSetChanged();
+        applyFilter();
 
         api.updateTask(task.id, req).enqueue(new Callback<Models.Task>() {
             @Override
@@ -495,10 +511,16 @@ public class TaskListActivity extends AppCompatActivity implements TaskAdapter.L
                         Toast.makeText(TaskListActivity.this, "⭐ Đã gắn sao quan trọng!", Toast.LENGTH_SHORT).show();
                     }
                 } else {
+                    task.priority = oldPriority;
+                    applyFilter();
                     handleError(r);
                 }
             }
-            @Override public void onFailure(Call<Models.Task> call, Throwable t) { networkError(t); }
+            @Override public void onFailure(Call<Models.Task> call, Throwable t) {
+                task.priority = oldPriority;
+                applyFilter();
+                networkError(t);
+            }
         });
     }
 
@@ -745,6 +767,7 @@ public class TaskListActivity extends AppCompatActivity implements TaskAdapter.L
             sdf.setTimeZone(TimeZone.getTimeZone("UTC"));
             filterDate = sdf.format(new Date(selection));
             filterStatus = null;
+            filterStarred = false;
             updatingChips = true;
             chipGroup.clearCheck();
             updatingChips = false;
@@ -777,6 +800,7 @@ public class TaskListActivity extends AppCompatActivity implements TaskAdapter.L
 
     private void logout() {
         for (Models.Task t : allTasks) ReminderScheduler.cancel(this, t.id);
+        NotificationHelper.cancel(this, 8888);
         store.clear();
         startActivity(new Intent(this, LoginActivity.class));
         finish();

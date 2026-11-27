@@ -78,28 +78,6 @@ public class TaskEditActivity extends AppCompatActivity {
         VietnameseTelexHelper.attach(etTitle);
         VietnameseTelexHelper.attach(etDescription);
 
-        // Tự động rà soát hoàn thiện dấu tiếng Việt khi người dùng chuyển qua ô khác
-        etTitle.setOnFocusChangeListener((v, hasFocus) -> {
-            if (!hasFocus) {
-                String cur = etTitle.getText().toString();
-                String accented = VietnameseTelexHelper.autoAccentSentence(cur);
-                if (!accented.equals(cur)) {
-                    etTitle.setText(accented);
-                    etTitle.setSelection(accented.length());
-                }
-            }
-        });
-        etDescription.setOnFocusChangeListener((v, hasFocus) -> {
-            if (!hasFocus) {
-                String cur = etDescription.getText().toString();
-                String accented = VietnameseTelexHelper.autoAccentSentence(cur);
-                if (!accented.equals(cur)) {
-                    etDescription.setText(accented);
-                    etDescription.setSelection(accented.length());
-                }
-            }
-        });
-
         // 1 chạm chọn ngày - 1 chạm chọn giờ
         cardPickDate = findViewById(R.id.cardPickDate);
         tvSelectedDateDisplay = findViewById(R.id.tvSelectedDateDisplay);
@@ -119,12 +97,16 @@ public class TaskEditActivity extends AppCompatActivity {
         btnSave.setOnClickListener(v -> save());
         btnSaveTop.setOnClickListener(v -> save());
 
-        // Khởi tạo mặc định: Hôm nay (hoặc ngày truyền sang từ bộ lọc), cả ngày
+        // Khởi tạo mặc định: Hôm nay (hoặc ngày/danh mục truyền sang từ bộ lọc), cả ngày
         String initDate = getIntent().getStringExtra("initial_date");
         if (initDate != null && !initDate.isEmpty()) {
             selectedDate = initDate;
         } else {
             selectedDate = TimeUtil.today();
+        }
+        long initCategoryId = getIntent().getLongExtra("initial_category_id", -1);
+        if (initCategoryId > 0) {
+            selectedCategoryId = initCategoryId;
         }
         setupDatePicker();
         setupTimePicker();
@@ -343,15 +325,7 @@ public class TaskEditActivity extends AppCompatActivity {
             return;
         }
 
-        // Tu dong them dau neu nguoi dung go chua kip bam nut
-        title = VietnameseTelexHelper.autoAccentSentence(title);
-        etTitle.setText(title);
-
         String desc = etDescription.getText().toString().trim();
-        if (!desc.isEmpty()) {
-            desc = VietnameseTelexHelper.autoAccentSentence(desc);
-            etDescription.setText(desc);
-        }
 
         btnSave.setEnabled(false);
         btnSaveTop.setEnabled(false);

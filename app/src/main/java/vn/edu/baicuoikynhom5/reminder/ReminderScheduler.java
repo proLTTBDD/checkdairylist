@@ -45,13 +45,16 @@ public class ReminderScheduler {
     public static void cancel(Context context, Long taskId) {
         if (taskId == null) return;
         AlarmManager am = context.getSystemService(AlarmManager.class);
-        am.cancel(pending(context, taskId, null, NotificationHelper.TYPE_START));
-        am.cancel(pending(context, taskId, null, NotificationHelper.TYPE_CHECK));
+        if (am != null) {
+            am.cancel(pending(context, taskId, null, NotificationHelper.TYPE_START));
+            am.cancel(pending(context, taskId, null, NotificationHelper.TYPE_CHECK));
+        }
         NotificationHelper.cancel(context, taskId);
     }
 
     private static void setAlarm(Context context, long taskId, String title, int type, long at) {
         AlarmManager am = context.getSystemService(AlarmManager.class);
+        if (am == null) return;
         PendingIntent pi = pending(context, taskId, title, type);
         boolean exact = Build.VERSION.SDK_INT < Build.VERSION_CODES.S || am.canScheduleExactAlarms();
         if (exact) {

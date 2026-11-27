@@ -65,34 +65,44 @@ backend/src/main/java/com/dailyflow/
 ├── auth/                                # Đăng ký, Đăng nhập, Băm mật khẩu
 │   ├── AuthController.java              # POST /api/v1/auth/register, POST /api/v1/auth/login
 │   ├── AuthService.java                 # Logic xác thực, tạo user, tạo 3 category mặc định
-│   └── dto/                             # AuthRequest, AuthResponse, RegisterRequest
+│   ├── LoginRequest.java                # Record DTO đăng nhập
+│   └── RegisterRequest.java             # Record DTO đăng ký
 ├── category/                            # Quản lý danh mục
 │   ├── Category.java                    # Entity: id, name, color, user_id
 │   ├── CategoryController.java          # GET, POST, DELETE /api/v1/categories
-│   └── CategoryRepository.java
+│   ├── CategoryRepository.java          # Truy vấn danh mục theo user
+│   ├── CategoryRequest.java             # Record DTO tạo danh mục
+│   └── CategoryResponse.java            # Record DTO trả về danh mục
 ├── config/                              # Cấu hình hệ thống & Health Check
 │   └── HealthController.java            # GET /api/v1/health (kiểm tra kết nối DB)
 ├── dashboard/                           # Bảng điều khiển thống kê
 │   ├── DashboardController.java         # GET /api/v1/dashboard/summary
-│   └── dto/DashboardSummaryResponse.java# total, todo, inProgress, done, completionRate
+│   └── DashboardSummary.java            # Record: total, todo, inProgress, done, completionRate
 ├── exception/                           # Xử lý ngoại lệ tập trung
-│   ├── AppException.java, ResourceNotFoundException.java, AccessDeniedException.java
-│   └── GlobalExceptionHandler.java      # Chuyển đổi mọi lỗi sang chuẩn ErrorResponse (400, 401, 403, 404, 409, 500)
+│   ├── AccessDeniedException.java       # 403 Forbidden
+│   ├── ConflictException.java           # 409 Conflict
+│   ├── ResourceNotFoundException.java   # 404 Not Found
+│   ├── UnauthorizedException.java       # 401 Unauthorized
+│   └── GlobalExceptionHandler.java      # Chuyển đổi mọi lỗi sang JSON chuẩn (400, 401, 403, 404, 409, 500)
 ├── security/                            # Lớp bảo mật & JWT
-│   ├── JwtAuthFilter.java               # Đọc Header Authorization: Bearer, đưa Authentication vào SecurityContext
+│   ├── JwtAuthFilter.java               # Đọc Header Authorization: Bearer, nạp userId vào SecurityContext
 │   ├── JwtService.java                  # Ký và giải mã JWT token (HS256, hạn 24h)
-│   ├── SecurityConfig.java              # Cấu hình Stateless, tắt CSRF, phân quyền endpoint, cấp BCryptPasswordEncoder
-│   └── UserPrincipal.java               # Đối tượng UserDetails của Spring Security
+│   └── SecurityConfig.java              # Cấu hình Stateless, tắt CSRF, phân quyền endpoint, cấp BCryptPasswordEncoder
 ├── task/                                # Nghiệp vụ Quản lý công việc
+│   ├── Priority.java                    # Enum: LOW, MEDIUM, HIGH
+│   ├── TaskStatus.java                  # Enum: TODO, IN_PROGRESS, DONE
 │   ├── Task.java                        # Entity: id, title, description, task_date, task_time, priority, status
 │   ├── TaskController.java              # GET, POST, PUT, DELETE, PATCH status /api/v1/tasks
 │   ├── TaskRepository.java              # Query lọc theo user, date, status, priority
 │   ├── TaskService.java                 # CRUD Task, kiểm tra quyền sở hữu (task thuộc về user)
-│   └── dto/                             # TaskRequest, TaskResponse
+│   ├── TaskRequest.java                 # Record DTO tạo/sửa task
+│   ├── TaskResponse.java                # Record DTO trả về task
+│   └── StatusRequest.java               # Record DTO cập nhật trạng thái
 └── user/                                # Quản lý người dùng
     ├── User.java                        # Entity: id, username, email, password (BCrypt), full_name
     ├── UserController.java              # GET /api/v1/users/me
-    └── UserRepository.java
+    ├── UserRepository.java              # Truy vấn user theo email/username
+    └── UserResponse.java                # Record DTO hồ sơ user (ẩn password)
 ```
 
 ---
@@ -113,8 +123,8 @@ erDiagram
         varchar email UK
         varchar password
         varchar full_name
-        timestamp created_at
-        timestamp updated_at
+        datetime created_at
+        datetime updated_at
     }
 
     categories {
@@ -122,7 +132,7 @@ erDiagram
         bigint user_id FK
         varchar name
         varchar color
-        timestamp created_at
+        datetime created_at
     }
 
     tasks {
@@ -135,8 +145,8 @@ erDiagram
         time task_time
         enum priority
         enum status
-        timestamp created_at
-        timestamp updated_at
+        datetime created_at
+        datetime updated_at
     }
 ```
 
@@ -157,19 +167,20 @@ erDiagram
 - **`TaskListActivity` (Màn hình trung tâm với Giao diện Modern Aesthetic)**: 
   - **Modern Top Bar**: Menu hamburger, tiêu đề trung tâm, tìm kiếm thời gian thực theo từ khóa.
   - **Live Fraction Counter**: Bộ đếm tỉ lệ hoàn thành nhiệm vụ dạng `0/9`, `2/3`, `3/3` nhảy động theo thời gian thực.
-  - **Quick Add Bar**: Thêm nhanh công việc ngay trong 1 giây qua khung bo tròn pill (`+ Add a task...`).
+  - **Quick Add Bar**: Thêm nhanh công việc ngay trong 1 giây qua khung bo tròn pill (`Thêm nhanh công việc...`).
   - **Dual Theme Switcher**: Hỗ trợ chuyển đổi song song 2 phong cách giao diện: **Mộng mơ (Pastel Gradient tím hồng glassmorphism)** và **Tối giản (Minimalist Light trắng phớt lavender)**. Lựa chọn được lưu bền vững qua `TokenStore`.
   - **Filter Chips Bar**: Dải chip cuộn ngang bo tròn 16dp: *Tất cả, Hôm nay, ⭐ Quan trọng, Chưa xong, Đã hoàn thành*.
 - **`TaskEditActivity` & Smart Date/Time Picker**:
-  - Tích hợp bộ chọn trực tiếp giờ bằng `MaterialTimePicker` kiểu 24h và ngày qua `MaterialDatePicker`.
-  - Thanh tóm tắt tinh tế hiển thị thời gian hẹn và đếm ngược thời gian còn lại.
-  - Chọn danh mục dạng Chip cuộn ngang có chấm màu.
+  - Thẻ chọn ngày trực quan (`cardPickDate`) mở `MaterialDatePicker` (mặc định là ngày hôm nay hoặc ngày/danh mục đang lọc).
+  - Thẻ chọn giờ tương tác (`cardPickTime`) mở `MaterialTimePicker` kiểu 24h, kèm nút `btnClearTime` ("Cả ngày") để xóa giờ hẹn chỉ với 1 chạm.
+  - Chọn mức độ ưu tiên (`LOW`, `MEDIUM`, `HIGH`), trạng thái (`TODO`, `IN_PROGRESS`, `DONE`) và danh mục dạng Chip cuộn ngang có chấm màu.
 - **`VietnameseTelexHelper` (Bộ gõ Tiếng Việt tích hợp)**:
-  - Tự động bắt sự kiện gõ Telex (aa->â, aw->ă, ee->ê, oo->ô, ow->ơ, uw->ư, dd->đ; s/f/r/x/j/z thêm/xóa dấu thanh).
-  - Gắn vào các trường nhập liệu (`etTitle`, `etDescription`, `etFullName`), giúp người dùng gõ có dấu mượt mà ngay trên máy ảo mà không cần cài thêm bàn phím bên ngoài.
+  - Tự động bắt sự kiện gõ Telex (`aa->â`, `aw->ă`, `ee->ê`, `oo->ô`, `ow->ơ`, `uw->ư`, `dd->đ`; `s/f/r/x/j/z` thêm/xóa dấu thanh) và hỗ trợ VNI (`1..5, 0`), đồng thời bảo toàn các từ tiếng Anh có cấu trúc âm tiết khác tiếng Việt (như `tasks`, `notes`, `apps`, `bugs`).
+  - Gắn vào các trường nhập liệu (`etTitle`, `etDescription`, `etFullName`, dialog thêm danh mục), giúp người dùng gõ có dấu mượt mà ngay trên máy ảo mà không cần cài thêm bàn phím bên ngoài.
 - **`TaskAdapter` (Thẻ công việc cao cấp bo góc 18dp)**:
   - Checkbox tròn màu tím (viền rỗng khi chưa xong, tím đặc có tích trắng khi xong), đổi trạng thái 1 chạm.
   - Nút Ngôi sao (Star Priority) 1 chạm để đánh dấu việc quan trọng (`HIGH Priority`).
+  - Dòng thông tin phụ hiển thị danh mục, ngày/giờ hẹn và trạng thái đếm ngược thời gian thực (`Còn ...` / `Quá hạn ...` tô màu đỏ hoặc vàng cam), tự cập nhật mỗi 30 giây.
   - Thuật toán sắp xếp thông minh: Việc chưa xong lên trước, việc có sao lên trên cùng, sắp xếp theo ngày/giờ, việc đã xong xếp cuối.
 - **`reminder/` (Hệ thống canh giờ & Báo thức)**:
   - `ReminderScheduler`: Quản lý lập lịch với `AlarmManager` (`setExactAndAllowWhileIdle()` đánh thức máy kể cả trong Doze Mode).
@@ -178,7 +189,7 @@ erDiagram
 
 ---
 
-> 📖 **Cẩm nang bảo vệ đồ án toàn diện:** Xem chi tiết 25 câu hỏi vấn đáp chuẩn bị cho buổi bảo vệ tại [HUONG_DAN_VAN_DAP_TOAN_DIEN.md](HUONG_DAN_VAN_DAP_TOAN_DIEN.md).
+> 📖 **Cẩm nang bảo vệ đồ án toàn diện:** Xem chi tiết 35 câu hỏi vấn đáp chuẩn bị cho buổi bảo vệ tại [HUONG_DAN_VAN_DAP_TOAN_DIEN.md](HUONG_DAN_VAN_DAP_TOAN_DIEN.md).
 
 
 ---
@@ -190,8 +201,8 @@ erDiagram
 | **Thành viên 1** | **Backend Lead & Auth/Security** | Kiến trúc Spring Boot, Spring Security 6.3, JWT Filter, Docker MySQL, Service băm BCrypt. | Hoàn thành 100%, Đã kiểm thử |
 | **Thành viên 2** | **Android Auth & UI Design System** | Giao diện Material 3, LoginActivity, RegisterActivity, TokenStore SharedPreferences, Theme/Color palette. | Hoàn thành 100%, Build thành công |
 | **Thành viên 3** | **Backend Task API & Database Design** | CRUD Task, PATCH status, Schema SQL, Indexing, GlobalExceptionHandler, Health Check. | Hoàn thành 100%, Đã kiểm thử |
-| **Thành viên 4** | **Android Task Management & Smart Picker** | TaskEditActivity, Smart 1-touch Date/Time Picker, Live Preview Box, TaskAdapter với 1-touch status toggle. | Hoàn thành 100%, Build thành công |
-| **Thành viên 5** | **Canh giờ ngầm, Notification & Vietnamese Telex** | AlarmManager, ReminderScheduler, chuông báo + rung, thông báo hỏi hoàn thành sau 15p, Hero Dashboard, VietnameseTelexHelper. | Hoàn thành 100%, Build thành công |
+| **Thành viên 4** | **Android Task Management & Smart Picker** | TaskEditActivity, 1-touch cardPickDate (MaterialDatePicker) & cardPickTime (MaterialTimePicker), TaskAdapter với 1-touch status toggle & countdown. | Hoàn thành 100%, Build thành công |
+| **Thành viên 5** | **Canh giờ ngầm, Notification, Danh mục & Telex** | AlarmManager, ReminderScheduler, chuông báo + rung, thông báo hỏi hoàn thành sau 15p, CategoryActivity, Dashboard API, VietnameseTelexHelper. | Hoàn thành 100%, Build thành công |
 
 ---
 
@@ -207,8 +218,8 @@ erDiagram
    - *Nguyên nhân:* Tiến trình backend chạy ngầm trước đó chưa được dừng giải phóng socket.
    - *Giải pháp:* Dùng lệnh PowerShell tìm và dừng tiến trình chiếm cổng (`Stop-Process -Force`).
 4. **Cải tiến UX Date/Time Picker (Tối giản 1 chạm):**
-   - *Vấn đề:* Khung chọn giờ quay số truyền thống hoặc các thanh cuộn ngang phức tạp gây khó thao tác.
-   - *Giải pháp:* Tinh giản thành 1 hàng chọn ngày và 1 hàng chọn khung giờ (Sáng 09:00, Chiều 14:00, Tối 20:00, Cả ngày, Giờ khác), 1 chạm là xong.
+   - *Vấn đề:* Khung chọn giờ quay số truyền thống hoặc các thanh cuộn ngang nhiều nút gây rối mắt.
+   - *Giải pháp:* Tinh giản thành 2 thẻ tương tác trực tiếp `cardPickDate` (`MaterialDatePicker`) và `cardPickTime` (`MaterialTimePicker` 24h) kèm nút `Cả ngày` 1 chạm, gọn gàng và dễ thao tác.
 5. **Khắc phục lỗi không gõ được tiếng Việt có dấu trên Máy ảo (Android Emulator):**
    - *Nguyên nhân:* Máy ảo Android Studio mặc định xem bàn phím PC là bàn phím cứng tiếng Anh, không tiếp nhận phím băm từ Unikey/EVKey trên Windows.
    - *Giải pháp:* Nhúng bộ gõ `VietnameseTelexHelper` trực tiếp vào `EditText` để chuyển đổi ký tự Telex tức thì theo thời gian thực (gõ `hocj` → `học`, `tieengs` → `tiếng`), đồng thời cấu hình kết nối JDBC MySQL nhận trọn vẹn UTF-8 (`useUnicode=true&characterEncoding=UTF-8`).
