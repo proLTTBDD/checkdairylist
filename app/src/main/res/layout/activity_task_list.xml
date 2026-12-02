@@ -23,13 +23,13 @@
             android:paddingEnd="20dp"
             android:paddingBottom="10dp">
 
-            <!-- Menu Button -->
+            <!-- Category / List Menu Button -->
             <ImageButton
                 android:id="@+id/btnMenu"
                 android:layout_width="40dp"
                 android:layout_height="40dp"
                 android:background="?attr/selectableItemBackgroundBorderless"
-                android:contentDescription="Mở menu tùy chọn"
+                android:contentDescription="Chọn danh sách / Danh mục"
                 android:padding="8dp"
                 android:scaleType="fitCenter"
                 android:src="@drawable/ic_menu"

@@ -20,9 +20,7 @@ import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.ProgressBar;
 import android.widget.TextView;
-import android.widget.Toast;
 
-import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
@@ -170,13 +168,14 @@ public class TaskListActivity extends AppCompatActivity implements TaskAdapter.L
         // Nut Lam moi du lieu truc tiep
         btnRefresh.setOnClickListener(v -> performRefresh());
 
-        // Nut Menu mo tuy chon
-        btnMenu.setOnClickListener(v -> showMenuDialog());
+        // Nut 3 gach goc tren ben trai: Chon danh sach / Danh muc
+        btnMenu.setOnClickListener(v -> showCategoryPicker());
+
+        // Nut 3 cham (...) mo menu tuy chon
         btnMoreOptions.setOnClickListener(v -> showMenuDialog());
 
         // Nut Doi/Chon danh muc
         btnEditList.setOnClickListener(v -> showCategoryPicker());
-        tvCategoryTitle.setOnClickListener(v -> showCategoryPicker());
 
         // Nut Search
         btnSearch.setOnClickListener(v -> {
@@ -267,7 +266,7 @@ public class TaskListActivity extends AppCompatActivity implements TaskAdapter.L
 
         loadTasks();
         loadCategories();
-        Toast.makeText(this, "Đang làm mới dữ liệu...", Toast.LENGTH_SHORT).show();
+        UiNotifier.showInfo(this, R.drawable.ic_sync, "Đang đồng bộ dữ liệu", "Cập nhật danh sách công việc mới nhất");
     }
 
     /**
@@ -393,7 +392,7 @@ public class TaskListActivity extends AppCompatActivity implements TaskAdapter.L
     private void performQuickAdd() {
         String title = etQuickTask.getText().toString().trim();
         if (title.isEmpty()) {
-            Toast.makeText(this, "Vui lòng nhập tên công việc", Toast.LENGTH_SHORT).show();
+            UiNotifier.showWarning(this, "Thiếu tên công việc", "Nhập nội dung công việc vào ô thêm nhanh");
             return;
         }
         title = VietnameseTelexHelper.autoAccentSentence(title);
@@ -420,7 +419,7 @@ public class TaskListActivity extends AppCompatActivity implements TaskAdapter.L
                     etQuickTask.setText("");
                     InputMethodManager imm = (InputMethodManager) getSystemService(Context.INPUT_METHOD_SERVICE);
                     if (imm != null) imm.hideSoftInputFromWindow(etQuickTask.getWindowToken(), 0);
-                    Toast.makeText(TaskListActivity.this, "✨ Đã thêm việc mới!", Toast.LENGTH_SHORT).show();
+                    UiNotifier.showSuccess(TaskListActivity.this, "Đã lưu công việc mới", r.body().title);
                     loadTasks();
                 } else {
                     handleError(r);
@@ -441,6 +440,7 @@ public class TaskListActivity extends AppCompatActivity implements TaskAdapter.L
     protected void onResume() {
         super.onResume();
         overdueNotifiedInThisResume = false;
+        UiNotifier.consumePending(this);
         loadTasks();
         loadCategories();
         handler.postDelayed(ticker, TICK_MS);
@@ -636,7 +636,7 @@ public class TaskListActivity extends AppCompatActivity implements TaskAdapter.L
             public void onResponse(Call<Models.Task> call, Response<Models.Task> r) {
                 if (r.isSuccessful()) {
                     if ("HIGH".equals(newPriority)) {
-                        Toast.makeText(TaskListActivity.this, "⭐ Đã gắn sao quan trọng!", Toast.LENGTH_SHORT).show();
+                        UiNotifier.showInfo(TaskListActivity.this, R.drawable.ic_star_filled, "Đã đánh dấu quan trọng", task.title);
                     }
                 } else {
                     task.priority = oldPriority;
@@ -680,9 +680,8 @@ public class TaskListActivity extends AppCompatActivity implements TaskAdapter.L
 
     /** Mo hop thoai chi tiet va thao tac cong viec */
     private void showTaskActionDialog(Models.Task task) {
-        BottomSheetDialog dialog = new BottomSheetDialog(this);
         View view = getLayoutInflater().inflate(R.layout.dialog_task_action, null);
-        dialog.setContentView(view);
+        BottomSheetDialog dialog = UiDialogs.createBottomSheet(this, view);
 
         TextView tvSheetTitle = view.findViewById(R.id.tvSheetTitle);
         TextView tvSheetTime = view.findViewById(R.id.tvSheetTime);
@@ -791,7 +790,7 @@ public class TaskListActivity extends AppCompatActivity implements TaskAdapter.L
                 if (r.isSuccessful()) {
                     if ("DONE".equals(newStatus)) {
                         ReminderScheduler.cancel(TaskListActivity.this, taskId);
-                        Toast.makeText(TaskListActivity.this, "🎉 Đã hoàn thành!", Toast.LENGTH_SHORT).show();
+                        UiNotifier.showSuccess(TaskListActivity.this, "Đã hoàn thành công việc", "Tiến độ đã được lưu thành công");
                     }
                     loadTasks();
                 } else {
@@ -804,91 +803,233 @@ public class TaskListActivity extends AppCompatActivity implements TaskAdapter.L
 
     @Override
     public void onLongClick(Models.Task task) {
-        new AlertDialog.Builder(this)
-                .setTitle("Xóa công việc?")
-                .setMessage(task.title)
-                .setNegativeButton("Hủy", null)
-                .setPositiveButton("Xóa", (d, w) -> api.deleteTask(task.id).enqueue(new Callback<Void>() {
+        UiDialogs.showConfirmDialog(
+                this,
+                R.drawable.ic_delete,
+                getColor(R.color.rose_container),
+                getColor(R.color.rose_primary),
+                "Xóa công việc?",
+                "Bạn có chắc chắn muốn xóa \"" + task.title + "\"? Thao tác này không thể hoàn tác.",
+                "Xóa việc",
+                getColor(R.color.rose_primary),
+                () -> api.deleteTask(task.id).enqueue(new Callback<Void>() {
                     @Override
                     public void onResponse(Call<Void> call, Response<Void> r) {
                         if (r.isSuccessful()) {
                             ReminderScheduler.cancel(TaskListActivity.this, task.id);
+                            UiNotifier.showInfo(TaskListActivity.this, R.drawable.ic_delete, "Đã xóa công việc", task.title);
                             loadTasks();
                         } else {
                             handleError(r);
                         }
                     }
-                    @Override public void onFailure(Call<Void> call, Throwable t) { networkError(t); }
-                })).show();
+
+                    @Override
+                    public void onFailure(Call<Void> call, Throwable t) {
+                        networkError(t);
+                    }
+                })
+        );
     }
 
-    /** Chon danh muc de loc cong viec (nhu Groceries) */
+    /** Chon danh muc de loc cong viec voi BottomSheet hien dai */
     private void showCategoryPicker() {
-        List<String> items = new ArrayList<>();
-        items.add("Tất cả danh mục");
+        View view = getLayoutInflater().inflate(R.layout.dialog_bottom_list, null);
+        BottomSheetDialog dialog = UiDialogs.createBottomSheet(this, view);
+
+        TextView tvTitle = view.findViewById(R.id.tvSheetHeaderTitle);
+        TextView tvSubtitle = view.findViewById(R.id.tvSheetHeaderSubtitle);
+        android.widget.LinearLayout container = view.findViewById(R.id.containerOptions);
+        MaterialButton btnFooter = view.findViewById(R.id.btnSheetFooterAction);
+
+        tvTitle.setText("Danh sách & Danh mục");
+        tvSubtitle.setText("Chọn nhóm để lọc nhanh công việc của bạn");
+
+        int primaryColor = getColor(R.color.primary);
+
+        // 1. Tất cả danh mục
+        UiDialogs.addOptionRow(
+                getLayoutInflater(),
+                container,
+                R.drawable.ic_menu,
+                primaryColor,
+                Color.WHITE,
+                "Tất cả danh mục",
+                "Hiển thị toàn bộ công việc",
+                String.valueOf(allTasks.size()),
+                filterCategoryId == null,
+                null,
+                v -> {
+                    dialog.dismiss();
+                    filterCategoryId = null;
+                    filterCategoryName = null;
+                    applyFilter();
+                }
+        );
+
+        // 2. Các danh mục người dùng
         for (Models.Category c : categories) {
-            items.add(c.name);
+            int catColor = primaryColor;
+            try {
+                catColor = Color.parseColor(c.color);
+            } catch (Exception ignored) {
+            }
+
+            int count = 0;
+            for (Models.Task t : allTasks) {
+                if (c.id != null && c.id.equals(t.categoryId)) {
+                    count++;
+                }
+            }
+
+            boolean isSelected = filterCategoryId != null && filterCategoryId.equals(c.id);
+            UiDialogs.addOptionRow(
+                    getLayoutInflater(),
+                    container,
+                    UiDialogs.categoryIconRes(c.name),
+                    catColor,
+                    Color.WHITE,
+                    c.name,
+                    null,
+                    String.valueOf(count),
+                    isSelected,
+                    null,
+                    v -> {
+                        dialog.dismiss();
+                        filterCategoryId = c.id;
+                        filterCategoryName = c.name;
+                        applyFilter();
+                    }
+            );
         }
-        items.add("Quản lý / Thêm danh mục mới...");
 
-        new AlertDialog.Builder(this)
-                .setTitle("Chọn danh sách / Danh mục")
-                .setItems(items.toArray(new String[0]), (dialog, which) -> {
-                    if (which == 0) {
-                        filterCategoryId = null;
-                        filterCategoryName = null;
-                        applyFilter();
-                    } else if (which == items.size() - 1) {
-                        startActivity(new Intent(this, CategoryActivity.class));
-                    } else {
-                        Models.Category selected = categories.get(which - 1);
-                        filterCategoryId = selected.id;
-                        filterCategoryName = selected.name;
-                        applyFilter();
-                    }
-                })
-                .show();
+        // 3. Nút Quản lý / Thêm danh mục mới
+        btnFooter.setVisibility(View.VISIBLE);
+        btnFooter.setText("Quản lý / Thêm danh mục mới");
+        btnFooter.setOnClickListener(v -> {
+            dialog.dismiss();
+            startActivity(new Intent(this, CategoryActivity.class));
+        });
+
+        dialog.show();
     }
 
-        /** Menu tùy chọn chính của app */
+    /** Menu tùy chọn chính của app dạng BottomSheet hiện đại */
     private void showMenuDialog() {
-        String[] options = {
-                "🎨 Đổi giao diện (6 chủ đề)",
-                "📁 Quản lý danh mục",
-                "📅 Lọc công việc theo ngày",
-                "🚪 Đăng xuất"
-        };
+        View view = getLayoutInflater().inflate(R.layout.dialog_bottom_list, null);
+        BottomSheetDialog dialog = UiDialogs.createBottomSheet(this, view);
 
-        new AlertDialog.Builder(this)
-                .setTitle("Tùy chọn To Do List")
-                .setItems(options, (dialog, which) -> {
-                    switch (which) {
-                        case 0:
-                            showThemePickerDialog();
-                            break;
-                        case 1:
-                            startActivity(new Intent(this, CategoryActivity.class));
-                            break;
-                        case 2:
-                            pickDate();
-                            break;
-                        case 3:
-                            confirmLogout();
-                            break;
-                    }
-                })
-                .show();
+        TextView tvTitle = view.findViewById(R.id.tvSheetHeaderTitle);
+        TextView tvSubtitle = view.findViewById(R.id.tvSheetHeaderSubtitle);
+        android.widget.LinearLayout container = view.findViewById(R.id.containerOptions);
+
+        tvTitle.setText("Tùy chọn DailyFlow");
+        tvSubtitle.setText("Cá nhân hóa giao diện & quản lý nhanh");
+
+        UiDialogs.addOptionRow(
+                getLayoutInflater(),
+                container,
+                R.drawable.ic_sun,
+                Color.parseColor("#F4F0FA"),
+                getColor(R.color.primary),
+                "Đổi chủ đề giao diện",
+                "6 phong cách màu sắc trực quan",
+                null,
+                false,
+                null,
+                v -> {
+                    dialog.dismiss();
+                    showThemePickerDialog();
+                }
+        );
+
+        UiDialogs.addOptionRow(
+                getLayoutInflater(),
+                container,
+                R.drawable.ic_tag,
+                Color.parseColor("#EFF6FF"),
+                Color.parseColor("#2563EB"),
+                "Quản lý danh mục",
+                "Thêm mới, xem hoặc xóa danh mục",
+                String.valueOf(categories.size()),
+                false,
+                null,
+                v -> {
+                    dialog.dismiss();
+                    startActivity(new Intent(this, CategoryActivity.class));
+                }
+        );
+
+        UiDialogs.addOptionRow(
+                getLayoutInflater(),
+                container,
+                R.drawable.ic_calendar,
+                Color.parseColor("#ECFDF5"),
+                Color.parseColor("#059669"),
+                "Lọc công việc theo ngày",
+                "Xem lịch trình một ngày cụ thể",
+                null,
+                false,
+                null,
+                v -> {
+                    dialog.dismiss();
+                    pickDate();
+                }
+        );
+
+        UiDialogs.addOptionRow(
+                getLayoutInflater(),
+                container,
+                R.drawable.ic_logout,
+                getColor(R.color.rose_container),
+                getColor(R.color.rose_primary),
+                "Đăng xuất tài khoản",
+                "Thoát phiên làm việc hiện tại",
+                null,
+                false,
+                getColor(R.color.rose_primary),
+                v -> {
+                    dialog.dismiss();
+                    confirmLogout();
+                }
+        );
+
+        dialog.show();
     }
 
-    /** Hộp thoại chọn trong 6 chủ đề giao diện trực quan */
+    /** Hộp thoại chọn trong 6 chủ đề giao diện trực quan dạng BottomSheet */
     private void showThemePickerDialog() {
-        String[] themeNames = {
-                "🌸 Mộng mơ (Pastel Lavender)",
-                "☁️ Tối giản (Minimalist Light)",
-                "🌊 Đại dương (Ocean Breeze)",
-                "🌅 Hoàng hôn (Sunset Glow)",
-                "🍃 Thiên nhiên (Emerald Mint)",
-                "🌙 Đêm huyền bí (Midnight Dark)"
+        String[] themeTitles = {
+                "Mộng mơ",
+                "Tối giản",
+                "Đại dương",
+                "Hoàng hôn",
+                "Thiên nhiên",
+                "Đêm huyền bí"
+        };
+        String[] themeSubtitles = {
+                "Pastel Lavender dịu nhẹ",
+                "Minimalist Light sáng sủa",
+                "Ocean Breeze tươi mát",
+                "Sunset Glow ấm áp",
+                "Emerald Mint thanh khiết",
+                "Midnight Dark sang trọng"
+        };
+        int[] themeColors = {
+                Color.parseColor("#846EB2"),
+                Color.parseColor("#94A3B8"),
+                Color.parseColor("#2563EB"),
+                Color.parseColor("#EA580C"),
+                Color.parseColor("#059669"),
+                Color.parseColor("#1E293B")
+        };
+        int[] themeIcons = {
+                R.drawable.ic_sparkle,
+                R.drawable.ic_sun,
+                R.drawable.ic_sparkle,
+                R.drawable.ic_sun,
+                R.drawable.ic_sparkle,
+                R.drawable.ic_moon
         };
         String[] themeIds = {
                 TokenStore.THEME_DREAMY,
@@ -899,25 +1040,41 @@ public class TaskListActivity extends AppCompatActivity implements TaskAdapter.L
                 TokenStore.THEME_MIDNIGHT
         };
 
+        View view = getLayoutInflater().inflate(R.layout.dialog_bottom_list, null);
+        BottomSheetDialog dialog = UiDialogs.createBottomSheet(this, view);
+
+        TextView tvTitle = view.findViewById(R.id.tvSheetHeaderTitle);
+        TextView tvSubtitle = view.findViewById(R.id.tvSheetHeaderSubtitle);
+        android.widget.LinearLayout container = view.findViewById(R.id.containerOptions);
+
+        tvTitle.setText("Chủ đề giao diện");
+        tvSubtitle.setText("Chọn phong cách màu sắc yêu thích của bạn");
+
         String currentTheme = store.getTheme();
-        int selectedIndex = 0;
+
         for (int i = 0; i < themeIds.length; i++) {
-            if (themeIds[i].equals(currentTheme)) {
-                selectedIndex = i;
-                break;
-            }
+            final int index = i;
+            boolean isSelected = themeIds[i].equals(currentTheme);
+            UiDialogs.addOptionRow(
+                    getLayoutInflater(),
+                    container,
+                    themeIcons[i],
+                    themeColors[i],
+                    Color.WHITE,
+                    themeTitles[i],
+                    themeSubtitles[i],
+                    null,
+                    isSelected,
+                    null,
+                    v -> {
+                        dialog.dismiss();
+                        applyTheme(themeIds[index]);
+                        UiNotifier.showInfo(this, themeIcons[index], "Đã áp dụng chủ đề " + themeTitles[index], themeSubtitles[index]);
+                    }
+            );
         }
 
-        new AlertDialog.Builder(this)
-                .setTitle("Chọn chủ đề giao diện")
-                .setSingleChoiceItems(themeNames, selectedIndex, (dialog, which) -> {
-                    String chosenTheme = themeIds[which];
-                    applyTheme(chosenTheme);
-                    Toast.makeText(this, "Đã áp dụng: " + themeNames[which], Toast.LENGTH_SHORT).show();
-                    dialog.dismiss();
-                })
-                .setNegativeButton("Đóng", null)
-                .show();
+        dialog.show();
     }
 
     private void pickDate() {
@@ -941,24 +1098,34 @@ public class TaskListActivity extends AppCompatActivity implements TaskAdapter.L
 
     private void handleError(Response<?> r) {
         if (r.code() == 401) {
-            Toast.makeText(this, "Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại", Toast.LENGTH_LONG).show();
+            UiNotifier.queueForNextScreen(
+                    UiNotifier.Type.WARNING,
+                    R.drawable.ic_lock,
+                    "Phiên đăng nhập đã hết hạn",
+                    "Vui lòng đăng nhập lại để tiếp tục"
+            );
             logout();
         } else {
-            Toast.makeText(this, ApiClient.errorMessage(r), Toast.LENGTH_LONG).show();
+            UiNotifier.showError(this, "Thao tác không thành công", ApiClient.errorMessage(r));
         }
     }
 
     private void networkError(Throwable t) {
-        Toast.makeText(this, "Không kết nối được server. Hãy kiểm tra Backend đã chạy chưa.", Toast.LENGTH_LONG).show();
+        UiNotifier.showError(this, "Không kết nối được máy chủ", "Hãy kiểm tra mạng hoặc Backend đã khởi động chưa");
     }
 
     private void confirmLogout() {
-        new AlertDialog.Builder(this)
-                .setTitle("Đăng xuất?")
-                .setMessage("Bạn có chắc chắn muốn đăng xuất khỏi tài khoản?")
-                .setNegativeButton("Hủy", null)
-                .setPositiveButton("Đăng xuất", (d, w) -> logout())
-                .show();
+        UiDialogs.showConfirmDialog(
+                this,
+                R.drawable.ic_logout,
+                getColor(R.color.rose_container),
+                getColor(R.color.rose_primary),
+                "Đăng xuất tài khoản?",
+                "Bạn sẽ cần đăng nhập lại để xem và đồng bộ danh sách công việc trên thiết bị này.",
+                "Đăng xuất",
+                getColor(R.color.rose_primary),
+                this::logout
+        );
     }
 
     private void logout() {

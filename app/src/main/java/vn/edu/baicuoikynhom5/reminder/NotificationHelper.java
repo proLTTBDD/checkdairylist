@@ -60,25 +60,31 @@ public class NotificationHelper {
         NotificationCompat.Builder b = new NotificationCompat.Builder(context, CHANNEL_ID)
                 .setSmallIcon(R.drawable.ic_notification)
                 .setColor(ContextCompat.getColor(context, R.color.primary))
-                .setSubText("DailyFlow")
+                .setSubText(type == TYPE_START ? "Nhắc việc đúng giờ" : "Kiểm tra tiến độ")
                 .setShowWhen(true)
                 .setContentIntent(open)
                 .setAutoCancel(true)
                 .setPriority(NotificationCompat.PRIORITY_HIGH)
                 .setCategory(NotificationCompat.CATEGORY_REMINDER)
-                .setDefaults(NotificationCompat.DEFAULT_ALL);
+                .setDefaults(NotificationCompat.DEFAULT_ALL)
+                .addAction(R.drawable.ic_check, "Hoàn thành", actionIntent(context, ACTION_DONE, taskId, title, 1))
+                .addAction(R.drawable.ic_clock, "Tạm hoãn 15 phút",
+                        actionIntent(context, ACTION_SNOOZE, taskId, title, 2));
 
         if (type == TYPE_START) {
-            b.setContentTitle("⏰ Đến giờ làm việc rồi!")
-                    .setContentText(title)
-                    .setStyle(new NotificationCompat.BigTextStyle().bigText(title));
+            String msg = "Đã đến giờ thực hiện: " + title;
+            b.setContentTitle(title)
+                    .setContentText("Đã đến giờ thực hiện công việc này")
+                    .setStyle(new NotificationCompat.BigTextStyle()
+                            .setBigContentTitle(title)
+                            .bigText(msg));
         } else {
-            b.setContentTitle("✅ Bạn đã hoàn thành chưa?")
+            String msg = "Bạn đã hoàn thành \"" + title + "\" chưa? Bấm Hoàn thành để cập nhật tiến độ.";
+            b.setContentTitle("Cập nhật tiến độ công việc")
                     .setContentText(title)
-                    .setStyle(new NotificationCompat.BigTextStyle().bigText(title))
-                    .addAction(R.drawable.ic_check, "Đã xong", actionIntent(context, ACTION_DONE, taskId, title, 1))
-                    .addAction(R.drawable.ic_clock, "Nhắc lại sau 15 phút",
-                            actionIntent(context, ACTION_SNOOZE, taskId, title, 2));
+                    .setStyle(new NotificationCompat.BigTextStyle()
+                            .setBigContentTitle("Cập nhật tiến độ: " + title)
+                            .bigText(msg));
         }
         NotificationManager nm = context.getSystemService(NotificationManager.class);
         if (nm != null) nm.notify(id, b.build());
@@ -99,13 +105,15 @@ public class NotificationHelper {
                 new Intent(context, TaskListActivity.class).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
 
-        String title = "⚠️ Cảnh báo: Có " + overdueCount + " việc quá hạn!";
-        String content = "Việc \"" + firstOverdueTitle + "\" đã quá hạn hoàn thành. Hãy kiểm tra ngay!";
+        String title = overdueCount == 1
+                ? "Có 1 công việc đã quá hạn"
+                : "Có " + overdueCount + " công việc đã quá hạn";
+        String content = "Công việc \"" + firstOverdueTitle + "\" đã quá thời gian dự kiến. Nhấn để xem và xử lý.";
 
         NotificationCompat.Builder b = new NotificationCompat.Builder(context, CHANNEL_ID)
                 .setSmallIcon(R.drawable.ic_notification)
                 .setColor(ContextCompat.getColor(context, R.color.rose_primary))
-                .setSubText("DailyFlow • Cảnh báo")
+                .setSubText("Cảnh báo tiến độ")
                 .setShowWhen(true)
                 .setContentTitle(title)
                 .setContentText(content)

@@ -7,7 +7,6 @@ import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
@@ -280,7 +279,12 @@ public class TaskEditActivity extends AppCompatActivity {
             @Override
             public void onResponse(Call<Models.Task> call, Response<Models.Task> r) {
                 if (!r.isSuccessful() || r.body() == null) {
-                    Toast.makeText(TaskEditActivity.this, ApiClient.errorMessage(r), Toast.LENGTH_LONG).show();
+                    UiNotifier.queueForNextScreen(
+                            UiNotifier.Type.ERROR,
+                            R.drawable.ic_flag,
+                            "Không tải được công việc",
+                            ApiClient.errorMessage(r)
+                    );
                     finish();
                     return;
                 }
@@ -302,7 +306,7 @@ public class TaskEditActivity extends AppCompatActivity {
 
             @Override
             public void onFailure(Call<Models.Task> call, Throwable t) {
-                Toast.makeText(TaskEditActivity.this, "Không kết nối được server", Toast.LENGTH_SHORT).show();
+                UiNotifier.showError(TaskEditActivity.this, "Mất kết nối máy chủ", "Không tải được thông tin công việc");
             }
         });
     }
@@ -320,7 +324,7 @@ public class TaskEditActivity extends AppCompatActivity {
     private void save() {
         String title = etTitle.getText().toString().trim();
         if (title.isEmpty()) {
-            Toast.makeText(this, "Vui lòng nhập tiêu đề công việc", Toast.LENGTH_SHORT).show();
+            UiNotifier.showWarning(this, "Thiếu tiêu đề công việc", "Vui lòng nhập tên công việc trước khi lưu");
             etTitle.requestFocus();
             return;
         }
@@ -347,16 +351,20 @@ public class TaskEditActivity extends AppCompatActivity {
                 btnSaveTop.setEnabled(true);
                 if (r.isSuccessful() && r.body() != null) {
                     ReminderScheduler.schedule(TaskEditActivity.this, r.body());
+                    String bannerTitle = taskId > 0 ? "Đã lưu thay đổi" : "Đã tạo công việc mới";
                     if (r.body().taskTime != null) {
-                        Toast.makeText(TaskEditActivity.this,
-                                "✅ Đã lưu! Sẽ nhắc việc lúc " + TimeUtil.hhmm(r.body().taskTime),
-                                Toast.LENGTH_SHORT).show();
+                        UiNotifier.queueForNextScreen(
+                                UiNotifier.Type.SUCCESS,
+                                R.drawable.ic_bell,
+                                bannerTitle,
+                                "Đã hẹn nhắc việc lúc " + TimeUtil.hhmm(r.body().taskTime)
+                        );
                     } else {
-                        Toast.makeText(TaskEditActivity.this, "✅ Đã lưu công việc thành công", Toast.LENGTH_SHORT).show();
+                        UiNotifier.queueSuccessForNextScreen(bannerTitle, r.body().title);
                     }
                     finish();
                 } else {
-                    Toast.makeText(TaskEditActivity.this, ApiClient.errorMessage(r), Toast.LENGTH_LONG).show();
+                    UiNotifier.showError(TaskEditActivity.this, "Không thể lưu công việc", ApiClient.errorMessage(r));
                 }
             }
 
@@ -364,7 +372,7 @@ public class TaskEditActivity extends AppCompatActivity {
             public void onFailure(Call<Models.Task> c, Throwable t) {
                 btnSave.setEnabled(true);
                 btnSaveTop.setEnabled(true);
-                Toast.makeText(TaskEditActivity.this, "Không kết nối được server", Toast.LENGTH_SHORT).show();
+                UiNotifier.showError(TaskEditActivity.this, "Mất kết nối máy chủ", "Vui lòng kiểm tra kết nối và thử lại");
             }
         });
     }

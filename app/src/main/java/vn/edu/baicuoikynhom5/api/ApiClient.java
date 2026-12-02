@@ -1,6 +1,7 @@
 package vn.edu.baicuoikynhom5.api;
 
 import android.content.Context;
+import android.os.Build;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
@@ -17,10 +18,22 @@ import retrofit2.converter.gson.GsonConverterFactory;
 public class ApiClient {
 
     /**
-     * 10.0.2.2 = may ao Android. May that qua Wi-Fi: IP LAN cua may tinh
-     * (192.168.1.59).
+     * Tu dong dung 10.0.2.2 khi chay tren may ao Android, hoac IP LAN (192.168.1.12) khi chay tren may that.
      */
-    public static final String BASE_URL = "http://192.168.1.59:8080/api/v1/";
+    public static final String BASE_URL = isEmulator()
+            ? "http://10.0.2.2:8080/api/v1/"
+            : "http://192.168.1.12:8080/api/v1/";
+
+    private static boolean isEmulator() {
+        return Build.FINGERPRINT.startsWith("generic")
+                || Build.FINGERPRINT.startsWith("unknown")
+                || Build.MODEL.contains("google_sdk")
+                || Build.MODEL.contains("Emulator")
+                || Build.MODEL.contains("Android SDK built for x86")
+                || Build.HARDWARE.contains("goldfish")
+                || Build.HARDWARE.contains("ranchu")
+                || Build.PRODUCT.contains("sdk_gphone");
+    }
 
     private static ApiService service;
 
