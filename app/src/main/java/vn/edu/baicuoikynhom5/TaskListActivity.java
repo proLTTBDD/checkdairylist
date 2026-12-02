@@ -304,28 +304,13 @@ public class TaskListActivity extends AppCompatActivity implements TaskAdapter.L
                 btnEditList.setColorFilter(textSec);
                 btnMoreOptions.setColorFilter(textSec);
 
-<<<<<<< Updated upstream
-            layoutSearchBox.setBackgroundResource(R.drawable.bg_quick_add_glass);
-            ivSearchIcon.setColorFilter(Color.WHITE);
-            btnCloseSearch.setColorFilter(Color.WHITE);
-            etSearchQuery.setTextColor(Color.WHITE);
-            etSearchQuery.setHintTextColor(Color.parseColor("#CCFFFFFF"));
-
-            ivEmptyIcon.setColorFilter(Color.WHITE);
-            tvEmptyTitle.setTextColor(Color.WHITE);
-            tvEmptySub.setTextColor(Color.parseColor("#E6FFFFFF"));
-        } else {
-            rootLayout.setBackgroundResource(R.drawable.bg_minimal_light);
-            getWindow().setStatusBarColor(Color.parseColor("#F7F7FB"));
-            controller.setAppearanceLightStatusBars(true);
-=======
                 layoutQuickAdd.setBackgroundResource(R.drawable.bg_quick_add_light);
                 btnAddQuick.setColorFilter(primary);
                 etQuickTask.setTextColor(textPrimary);
                 etQuickTask.setHintTextColor(textMuted);
->>>>>>> Stashed changes
 
                 layoutSearchBox.setBackgroundResource(R.drawable.bg_quick_add_light);
+                if (ivSearchIcon != null) ivSearchIcon.setColorFilter(primary);
                 etSearchQuery.setTextColor(textPrimary);
                 etSearchQuery.setHintTextColor(textMuted);
                 btnCloseSearch.setColorFilter(textSec);
@@ -343,17 +328,6 @@ public class TaskListActivity extends AppCompatActivity implements TaskAdapter.L
                 setupVibrantThemeHeader(R.drawable.bg_quick_add_dark);
                 break;
 
-<<<<<<< Updated upstream
-            layoutSearchBox.setBackgroundResource(R.drawable.bg_quick_add_light);
-            ivSearchIcon.setColorFilter(primary);
-            btnCloseSearch.setColorFilter(textSec);
-            etSearchQuery.setTextColor(textPrimary);
-            etSearchQuery.setHintTextColor(textMuted);
-
-            ivEmptyIcon.setColorFilter(textMuted);
-            tvEmptyTitle.setTextColor(textPrimary);
-            tvEmptySub.setTextColor(textSec);
-=======
             case TokenStore.THEME_OCEAN:
                 rootLayout.setBackgroundResource(R.drawable.bg_gradient_ocean);
                 getWindow().setStatusBarColor(Color.parseColor("#2563EB"));
@@ -386,7 +360,6 @@ public class TaskListActivity extends AppCompatActivity implements TaskAdapter.L
 
                 setupVibrantThemeHeader(R.drawable.bg_quick_add_glass);
                 break;
->>>>>>> Stashed changes
         }
     }
 
@@ -571,29 +544,19 @@ public class TaskListActivity extends AppCompatActivity implements TaskAdapter.L
         adapter.setItems(shown);
         tvEmpty.setVisibility(shown.isEmpty() ? View.VISIBLE : View.GONE);
 
-<<<<<<< Updated upstream
-        // Cap nhat tieu de danh sach
-        if (filterCategoryName != null) {
-            tvCategoryTitle.setText(filterCategoryName);
-        } else if (filterDate != null) {
-            tvCategoryTitle.setText(TimeUtil.today().equals(filterDate)
-                    ? "Hôm nay"
-                    : "Ngày " + TimeUtil.prettyDate(filterDate));
-        } else if (filterStarred) {
-            tvCategoryTitle.setText("Quan trọng");
-=======
         if (isSearching) {
             tvCategoryTitle.setText("Tìm: \"" + searchQuery + "\"");
             tvTaskCount.setText(shown.size() + " kết quả");
             tvEmptyTitle.setText("Không tìm thấy kết quả");
             tvEmptySub.setText("Không có công việc nào khớp với từ khóa \"" + searchQuery + "\"");
->>>>>>> Stashed changes
         } else {
             // Cập nhật tiêu đề danh sách
             if (filterCategoryName != null) {
                 tvCategoryTitle.setText(filterCategoryName);
             } else if (filterDate != null) {
-                tvCategoryTitle.setText("Hôm nay");
+                tvCategoryTitle.setText(TimeUtil.today().equals(filterDate)
+                        ? "Hôm nay"
+                        : "Ngày " + TimeUtil.prettyDate(filterDate));
             } else if (filterStarred) {
                 tvCategoryTitle.setText("Quan trọng");
             } else {
