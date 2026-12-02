@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="72dp"
+    android:height="72dp"
+    android:viewportWidth="72"
+    android:viewportHeight="72">
+    <!-- Clipboard Outline -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M48,16 H54 C56.2,16 58,17.8 58,20 V62 C58,64.2 56.2,66 54,66 H18 C15.8,66 14,64.2 14,62 V20 C14,17.8 15.8,16 18,16 H24"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="3.2" />
+    <!-- Clip Handle -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M27,16 V11 C27,8.2 29.2,6 32,6 H40 C42.8,6 45,8.2 45,11 V16 Z"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="3.2" />
+    <!-- Big Smooth Checkmark -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M25,38 L33,46 L49,30"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="3.8" />
+</vector>
+

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- Bell Body (Solid white silhouette optimized for Android Status Bar) -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M12,2 C10.9,2 10,2.9 10,4 C6.7,4.8 5,7.6 5,11.2 L5,15.5 L3.4,17.1 C2.9,17.6 3.2,18.5 3.9,18.5 L20.1,18.5 C20.8,18.5 21.1,17.6 20.6,17.1 L19,15.5 L19,11.2 C19,7.6 17.2,4.8 14,4 C14,2.9 13.1,2 12,2 Z" />
+    <!-- Bell Clapper -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M12,22 C13.4,22 14.5,20.9 14.5,19.5 L9.5,19.5 C9.5,20.9 10.6,22 12,22 Z" />
+</vector>
+

@@ -48,6 +48,19 @@
                 android:textSize="17sp"
                 android:textStyle="bold" />
 
+            <!-- Refresh Button (Làm mới trực tiếp) -->
+            <ImageButton
+                android:id="@+id/btnRefresh"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:layout_marginEnd="4dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="Làm mới dữ liệu"
+                android:padding="8dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_sync"
+                app:tint="@color/white" />
+
             <!-- Search Toggle Button -->
             <ImageButton
                 android:id="@+id/btnSearch"
@@ -253,15 +266,21 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Hôm nay"
-                    app:chipCornerRadius="16dp" />
+                    app:chipCornerRadius="16dp"
+                    app:chipIcon="@drawable/ic_calendar"
+                    app:chipIconSize="16dp"
+                    app:chipIconVisible="true" />
 
                 <com.google.android.material.chip.Chip
                     android:id="@+id/chipStarred"
                     style="@style/Widget.Material3.Chip.Filter"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="⭐ Quan trọng"
-                    app:chipCornerRadius="16dp" />
+                    android:text="Quan trọng"
+                    app:chipCornerRadius="16dp"
+                    app:chipIcon="@drawable/ic_star_filled"
+                    app:chipIconSize="16dp"
+                    app:chipIconVisible="true" />
 
                 <com.google.android.material.chip.Chip
                     android:id="@+id/chipTodo"
@@ -277,7 +296,10 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Đã hoàn thành"
-                    app:chipCornerRadius="16dp" />
+                    app:chipCornerRadius="16dp"
+                    app:chipIcon="@drawable/ic_check"
+                    app:chipIconSize="16dp"
+                    app:chipIconVisible="true" />
             </com.google.android.material.chip.ChipGroup>
         </HorizontalScrollView>
 
@@ -308,10 +330,10 @@
 
                 <ImageView
                     android:id="@+id/ivEmptyIcon"
-                    android:layout_width="68dp"
-                    android:layout_height="68dp"
+                    android:layout_width="76dp"
+                    android:layout_height="76dp"
                     android:contentDescription="@null"
-                    android:src="@drawable/ic_sparkle"
+                    android:src="@drawable/ic_empty_tasks"
                     app:tint="@color/white" />
 
                 <TextView

@@ -16,8 +16,11 @@ import retrofit2.converter.gson.GsonConverterFactory;
 
 public class ApiClient {
 
-    /** 10.0.2.2 = may tinh chay Backend, khi dung may ao Android. May that: doi thanh IP LAN cua may tinh. */
-    public static final String BASE_URL = "http://10.0.2.2:8080/api/v1/";
+    /**
+     * 10.0.2.2 = may ao Android. May that qua Wi-Fi: IP LAN cua may tinh
+     * (192.168.1.59).
+     */
+    public static final String BASE_URL = "http://192.168.1.59:8080/api/v1/";
 
     private static ApiService service;
 
@@ -30,7 +33,8 @@ public class ApiClient {
                         public Response intercept(Chain chain) throws IOException {
                             Request.Builder b = chain.request().newBuilder();
                             String token = store.getToken();
-                            if (token != null) b.header("Authorization", "Bearer " + token);
+                            if (token != null)
+                                b.header("Authorization", "Bearer " + token);
                             return chain.proceed(b.build());
                         }
                     }).build();
@@ -43,7 +47,10 @@ public class ApiClient {
         return service;
     }
 
-    /** Lay thong bao loi tu body JSON {"message": "...", "errors": {...}} cua backend. */
+    /**
+     * Lay thong bao loi tu body JSON {"message": "...", "errors": {...}} cua
+     * backend.
+     */
     public static String errorMessage(retrofit2.Response<?> response) {
         try {
             if (response.errorBody() != null) {
@@ -56,7 +63,11 @@ public class ApiClient {
                 }
                 return sb.toString();
             }
-        } catch (Exception ignored) { }
+        } catch (Exception ignored) {
+        }
         return "Loi " + response.code();
-    }
-}
+    }}
+
+    
+    
+

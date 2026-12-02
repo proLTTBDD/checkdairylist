@@ -23,22 +23,22 @@
             android:paddingEnd="28dp"
             android:paddingBottom="50dp">
 
-            <!-- Logo badge -->
+            <!-- Logo badge — icon sparkle SVG -->
             <com.google.android.material.card.MaterialCardView
-                android:layout_width="68dp"
-                android:layout_height="68dp"
+                android:layout_width="72dp"
+                android:layout_height="72dp"
                 app:cardBackgroundColor="#33FFFFFF"
-                app:cardCornerRadius="20dp"
+                app:cardCornerRadius="22dp"
                 app:cardElevation="0dp"
                 app:strokeColor="#55FFFFFF"
                 app:strokeWidth="1.5dp">
 
                 <ImageView
-                    android:layout_width="36dp"
-                    android:layout_height="36dp"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
                     android:layout_gravity="center"
                     android:contentDescription="@null"
-                    android:src="@drawable/ic_check"
+                    android:src="@drawable/ic_sparkle"
                     app:tint="@color/white" />
             </com.google.android.material.card.MaterialCardView>
 
@@ -93,7 +93,7 @@
                     android:textColor="@color/text_secondary"
                     android:textSize="14sp" />
 
-                <!-- Input Email -->
+                <!-- Input Email — icon SVG envelope -->
                 <com.google.android.material.textfield.TextInputLayout
                     style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                     android:layout_width="match_parent"
@@ -115,7 +115,7 @@
                         android:textColor="@color/text_primary" />
                 </com.google.android.material.textfield.TextInputLayout>
 
-                <!-- Input Password -->
+                <!-- Input Password — icon SVG lock -->
                 <com.google.android.material.textfield.TextInputLayout
                     style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                     android:layout_width="match_parent"
@@ -139,24 +139,34 @@
                 </com.google.android.material.textfield.TextInputLayout>
 
                 <!-- Action Login -->
-                <Button
+                <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnLogin"
                     style="@style/Widget.DailyFlow.Button"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
+                    android:layout_height="52dp"
                     android:layout_marginTop="24dp"
-                    android:text="Đăng nhập" />
+                    android:text="Đăng nhập"
+                    app:icon="@drawable/ic_logout"
+                    app:iconGravity="textEnd"
+                    app:iconPadding="10dp"
+                    app:iconSize="20dp"
+                    app:iconTint="@color/white" />
 
                 <!-- Go to register -->
-                <Button
+                <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnGoRegister"
                     style="@style/Widget.Material3.Button.TextButton"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
-                    android:text="Chưa có tài khoản? Đăng ký ngay ✨"
+                    android:text="Chưa có tài khoản? Đăng ký ngay"
                     android:textColor="@color/primary"
-                    android:textStyle="bold" />
+                    android:textStyle="bold"
+                    app:icon="@drawable/ic_add"
+                    app:iconGravity="textEnd"
+                    app:iconPadding="6dp"
+                    app:iconSize="18dp"
+                    app:iconTint="@color/primary" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
@@ -171,30 +181,62 @@
             android:paddingStart="20dp"
             android:paddingEnd="20dp">
 
-            <TextView
+            <!-- Pill 1: bell icon + text -->
+            <LinearLayout
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:background="@drawable/bg_pill_small"
-                android:paddingStart="12dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="10dp"
                 android:paddingTop="6dp"
                 android:paddingEnd="12dp"
-                android:paddingBottom="6dp"
-                android:text="⏰ Nhắc việc đúng giờ"
-                android:textColor="@color/text_secondary"
-                android:textSize="12sp" />
+                android:paddingBottom="6dp">
 
-            <TextView
+                <ImageView
+                    android:layout_width="14dp"
+                    android:layout_height="14dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_bell"
+                    app:tint="@color/text_secondary" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="5dp"
+                    android:text="Nhắc việc đúng giờ"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="12sp" />
+            </LinearLayout>
+
+            <!-- Pill 2: sparkle icon + text -->
+            <LinearLayout
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="8dp"
                 android:background="@drawable/bg_pill_small"
-                android:paddingStart="12dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="10dp"
                 android:paddingTop="6dp"
                 android:paddingEnd="12dp"
-                android:paddingBottom="6dp"
-                android:text="📊 Thống kê tiến độ"
-                android:textColor="@color/text_secondary"
-                android:textSize="12sp" />
+                android:paddingBottom="6dp">
+
+                <ImageView
+                    android:layout_width="14dp"
+                    android:layout_height="14dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_sparkle"
+                    app:tint="@color/text_secondary" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="5dp"
+                    android:text="Thống kê tiến độ"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="12sp" />
+            </LinearLayout>
         </LinearLayout>
     </LinearLayout>
 </ScrollView>

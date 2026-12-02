@@ -1,13 +1,15 @@
 package vn.edu.baicuoikynhom5;
 
 import android.graphics.Color;
+import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.EditText;
-import android.widget.ImageButton;
+import android.widget.ImageView;
 import android.widget.TextView;
+
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
@@ -57,11 +59,34 @@ public class CategoryActivity extends AppCompatActivity {
             public void onBindViewHolder(@NonNull Holder h, int position) {
                 Models.Category c = items.get(position);
                 h.name.setText(c.name);
+
+                // Parse màu — mặc định tím nếu lỗi
+                int colorInt = Color.parseColor("#7E57C2");
                 try {
-                    h.color.setBackgroundTintList(android.content.res.ColorStateList.valueOf(Color.parseColor(c.color)));
-                } catch (Exception e) {
-                    h.color.setBackgroundTintList(android.content.res.ColorStateList.valueOf(Color.GRAY));
+                    colorInt = Color.parseColor(c.color);
+                } catch (Exception ignored) { }
+
+                // Tạo hình tròn màu trực tiếp bằng GradientDrawable
+                // (setBackgroundTintList không ổn định trên mọi thiết bị)
+                GradientDrawable circle = new GradientDrawable();
+                circle.setShape(GradientDrawable.OVAL);
+                circle.setColor(colorInt);
+                h.color.setBackground(circle);
+
+                // Chọn icon theo tên danh mục
+                String lower = c.name != null ? c.name.toLowerCase() : "";
+                if (lower.contains("học") || lower.contains("hoc") || lower.contains("study") || lower.contains("sách")) {
+                    h.color.setImageResource(R.drawable.ic_sparkle);
+                } else if (lower.contains("việc") || lower.contains("viec") || lower.contains("work") || lower.contains("công") || lower.contains("cong")) {
+                    h.color.setImageResource(R.drawable.ic_calendar);
+                } else if (lower.contains("nhân") || lower.contains("nhan") || lower.contains("personal") || lower.contains("tôi")) {
+                    h.color.setImageResource(R.drawable.ic_person);
+                } else {
+                    h.color.setImageResource(R.drawable.ic_tag);
                 }
+                // Icon luôn trắng để nổi bật trên nền màu
+                h.color.setColorFilter(Color.WHITE);
+
                 h.delete.setOnClickListener(v -> confirmDelete(c));
             }
 
@@ -133,7 +158,7 @@ public class CategoryActivity extends AppCompatActivity {
 
     private void confirmDelete(Models.Category c) {
         new AlertDialog.Builder(this)
-                .setTitle("Xóa danh mục “" + c.name + "”?")
+                .setTitle("Xóa danh mục \"" + c.name + "\"?")
                 .setMessage("Các công việc thuộc danh mục này vẫn được giữ lại.")
                 .setNegativeButton("Hủy", null)
                 .setPositiveButton("Xóa", (d, w) -> api.deleteCategory(c.id).enqueue(new Callback<Void>() {
@@ -166,9 +191,9 @@ public class CategoryActivity extends AppCompatActivity {
     }
 
     static class Holder extends RecyclerView.ViewHolder {
-        final View color;
+        final ImageView color;
         final TextView name;
-        final ImageButton delete;
+        final View delete;
         Holder(View v) {
             super(v);
             color = v.findViewById(R.id.viewColor);

@@ -94,7 +94,9 @@
                         app:boxCornerRadiusBottomEnd="14dp"
                         app:boxCornerRadiusBottomStart="14dp"
                         app:boxCornerRadiusTopEnd="14dp"
-                        app:boxCornerRadiusTopStart="14dp">
+                        app:boxCornerRadiusTopStart="14dp"
+                        app:startIconDrawable="@drawable/ic_edit_pencil"
+                        app:startIconTint="@color/primary">
 
                         <com.google.android.material.textfield.TextInputEditText
                             android:id="@+id/etTitle"
@@ -128,7 +130,7 @@
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- Card 2: Ngày & Giờ thực hiện (Tinh giản tối đa: 1 chạm chọn ngày, 1 chạm chọn giờ) -->
+            <!-- Card 2: Ngày & Giờ thực hiện -->
             <com.google.android.material.card.MaterialCardView
                 style="@style/Widget.DailyFlow.Card"
                 android:layout_width="match_parent"
@@ -141,13 +143,29 @@
                     android:orientation="vertical"
                     android:padding="18dp">
 
-                    <TextView
-                        android:layout_width="wrap_content"
+                    <!-- Section header: calendar icon + label -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="📅 Thời gian thực hiện"
-                        android:textColor="@color/text_primary"
-                        android:textSize="15sp"
-                        android:textStyle="bold" />
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <ImageView
+                            android:layout_width="18dp"
+                            android:layout_height="18dp"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_calendar"
+                            app:tint="@color/primary" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="8dp"
+                            android:text="Thời gian thực hiện"
+                            android:textColor="@color/text_primary"
+                            android:textSize="15sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
 
                     <!-- Ô 1: Bấm trực tiếp để chọn ngày -->
                     <com.google.android.material.card.MaterialCardView
@@ -204,7 +222,7 @@
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="Đổi ngày 📅"
+                                android:text="Đổi ngày"
                                 android:textColor="@color/primary"
                                 android:textSize="12sp"
                                 android:textStyle="bold" />
@@ -276,7 +294,7 @@
                                     android:id="@+id/tvTimeActionHint"
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
-                                    android:text="Chọn giờ ⏰"
+                                    android:text="Chọn giờ"
                                     android:textColor="@color/indigo_primary"
                                     android:textSize="12sp"
                                     android:textStyle="bold" />
@@ -311,19 +329,35 @@
                     android:orientation="vertical"
                     android:padding="18dp">
 
-                    <TextView
-                        android:layout_width="wrap_content"
+                    <!-- Section header: flag icon -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="🎯 Mức độ ưu tiên"
-                        android:textColor="@color/text_primary"
-                        android:textSize="15sp"
-                        android:textStyle="bold" />
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <ImageView
+                            android:layout_width="18dp"
+                            android:layout_height="18dp"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_flag"
+                            app:tint="@color/primary" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="8dp"
+                            android:text="Mức độ ưu tiên"
+                            android:textColor="@color/text_primary"
+                            android:textSize="15sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
 
                     <com.google.android.material.chip.ChipGroup
                         android:id="@+id/cgPriority"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="6dp"
+                        android:layout_marginTop="8dp"
                         app:selectionRequired="true"
                         app:singleSelection="true">
 
@@ -332,7 +366,11 @@
                             style="@style/Widget.Material3.Chip.Filter"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="🟢 Thấp" />
+                            android:text="Thấp"
+                            app:chipIcon="@drawable/ic_flag"
+                            app:chipIconSize="16dp"
+                            app:chipIconTint="@color/priority_low"
+                            app:chipIconVisible="true" />
 
                         <com.google.android.material.chip.Chip
                             android:id="@+id/chipMedium"
@@ -340,30 +378,54 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:checked="true"
-                            android:text="🟡 Trung bình" />
+                            android:text="Trung bình"
+                            app:chipIcon="@drawable/ic_flag"
+                            app:chipIconSize="16dp"
+                            app:chipIconTint="@color/priority_medium"
+                            app:chipIconVisible="true" />
 
                         <com.google.android.material.chip.Chip
                             android:id="@+id/chipHigh"
                             style="@style/Widget.Material3.Chip.Filter"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="🔴 Cao" />
+                            android:text="Cao"
+                            app:chipIcon="@drawable/ic_flag"
+                            app:chipIconSize="16dp"
+                            app:chipIconTint="@color/priority_high"
+                            app:chipIconVisible="true" />
                     </com.google.android.material.chip.ChipGroup>
 
-                    <TextView
-                        android:layout_width="wrap_content"
+                    <!-- Section header: status -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="14dp"
-                        android:text="📌 Trạng thái hiện tại"
-                        android:textColor="@color/text_primary"
-                        android:textSize="15sp"
-                        android:textStyle="bold" />
+                        android:layout_marginTop="16dp"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <ImageView
+                            android:layout_width="18dp"
+                            android:layout_height="18dp"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_clock"
+                            app:tint="@color/primary" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="8dp"
+                            android:text="Trạng thái hiện tại"
+                            android:textColor="@color/text_primary"
+                            android:textSize="15sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
 
                     <com.google.android.material.chip.ChipGroup
                         android:id="@+id/cgStatus"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="6dp"
+                        android:layout_marginTop="8dp"
                         app:selectionRequired="true"
                         app:singleSelection="true">
 
@@ -380,14 +442,20 @@
                             style="@style/Widget.Material3.Chip.Filter"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Đang làm" />
+                            android:text="Đang làm"
+                            app:chipIcon="@drawable/ic_sync"
+                            app:chipIconSize="16dp"
+                            app:chipIconVisible="true" />
 
                         <com.google.android.material.chip.Chip
                             android:id="@+id/chipDone"
                             style="@style/Widget.Material3.Chip.Filter"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Đã hoàn thành" />
+                            android:text="Đã hoàn thành"
+                            app:chipIcon="@drawable/ic_check"
+                            app:chipIconSize="16dp"
+                            app:chipIconVisible="true" />
                     </com.google.android.material.chip.ChipGroup>
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
@@ -405,13 +473,29 @@
                     android:orientation="vertical"
                     android:padding="18dp">
 
-                    <TextView
-                        android:layout_width="wrap_content"
+                    <!-- Section header: tag icon -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="🏷 Danh mục công việc"
-                        android:textColor="@color/text_primary"
-                        android:textSize="15sp"
-                        android:textStyle="bold" />
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <ImageView
+                            android:layout_width="18dp"
+                            android:layout_height="18dp"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_tag"
+                            app:tint="@color/primary" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="8dp"
+                            android:text="Danh mục công việc"
+                            android:textColor="@color/text_primary"
+                            android:textSize="15sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
 
                     <HorizontalScrollView
                         android:layout_width="match_parent"
@@ -431,12 +515,16 @@
             </com.google.android.material.card.MaterialCardView>
 
             <!-- Big Action Button at bottom -->
-            <Button
+            <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnSave"
                 style="@style/Widget.DailyFlow.Button"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="Lưu công việc" />
+                android:layout_height="54dp"
+                android:text="Lưu công việc"
+                app:icon="@drawable/ic_check"
+                app:iconGravity="textStart"
+                app:iconPadding="10dp"
+                app:iconSize="22dp" />
         </LinearLayout>
     </ScrollView>
 </LinearLayout>

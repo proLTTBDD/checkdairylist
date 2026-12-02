@@ -16,7 +16,7 @@ import java.util.List;
 import java.util.Map;
 
 @Service
-public class AuthService {
+public class    AuthService {
 
     private final UserRepository userRepository;
     private final CategoryRepository categoryRepository;

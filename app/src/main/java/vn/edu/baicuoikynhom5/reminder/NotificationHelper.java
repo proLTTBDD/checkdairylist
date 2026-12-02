@@ -11,6 +11,7 @@ import android.net.Uri;
 import android.os.Build;
 
 import androidx.core.app.NotificationCompat;
+import androidx.core.content.ContextCompat;
 
 import vn.edu.baicuoikynhom5.R;
 import vn.edu.baicuoikynhom5.TaskListActivity;
@@ -57,7 +58,10 @@ public class NotificationHelper {
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
 
         NotificationCompat.Builder b = new NotificationCompat.Builder(context, CHANNEL_ID)
-                .setSmallIcon(R.drawable.ic_bell)
+                .setSmallIcon(R.drawable.ic_notification)
+                .setColor(ContextCompat.getColor(context, R.color.primary))
+                .setSubText("DailyFlow")
+                .setShowWhen(true)
                 .setContentIntent(open)
                 .setAutoCancel(true)
                 .setPriority(NotificationCompat.PRIORITY_HIGH)
@@ -99,7 +103,10 @@ public class NotificationHelper {
         String content = "Việc \"" + firstOverdueTitle + "\" đã quá hạn hoàn thành. Hãy kiểm tra ngay!";
 
         NotificationCompat.Builder b = new NotificationCompat.Builder(context, CHANNEL_ID)
-                .setSmallIcon(R.drawable.ic_bell)
+                .setSmallIcon(R.drawable.ic_notification)
+                .setColor(ContextCompat.getColor(context, R.color.rose_primary))
+                .setSubText("DailyFlow • Cảnh báo")
+                .setShowWhen(true)
                 .setContentTitle(title)
                 .setContentText(content)
                 .setStyle(new NotificationCompat.BigTextStyle().bigText(content))

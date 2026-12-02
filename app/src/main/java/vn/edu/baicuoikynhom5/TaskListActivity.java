@@ -77,7 +77,7 @@ public class TaskListActivity extends AppCompatActivity implements TaskAdapter.L
 
     private TextView tvAppTitle, tvCategoryTitle, tvTaskCount;
     private EditText etQuickTask, etSearchQuery;
-    private ImageButton btnMenu, btnSearch, btnEditList, btnMoreOptions, btnAddQuick, btnCloseSearch;
+    private ImageButton btnMenu, btnRefresh, btnSearch, btnEditList, btnMoreOptions, btnAddQuick, btnCloseSearch;
     private ChipGroup chipGroup;
 
     private final List<Models.Task> allTasks = new ArrayList<>();
@@ -114,7 +114,7 @@ public class TaskListActivity extends AppCompatActivity implements TaskAdapter.L
 
         initViews();
         setupEvents();
-        applyThemeMode(store.isGradientTheme());
+        applyTheme(store.getTheme());
 
         filterDate = null; // mac dinh xem tat ca de hien thi day du
     }
@@ -133,6 +133,7 @@ public class TaskListActivity extends AppCompatActivity implements TaskAdapter.L
         etSearchQuery = findViewById(R.id.etSearchQuery);
 
         btnMenu = findViewById(R.id.btnMenu);
+        btnRefresh = findViewById(R.id.btnRefresh);
         btnSearch = findViewById(R.id.btnSearch);
         btnEditList = findViewById(R.id.btnEditList);
         btnMoreOptions = findViewById(R.id.btnMoreOptions);
@@ -153,6 +154,8 @@ public class TaskListActivity extends AppCompatActivity implements TaskAdapter.L
     }
 
     private void setupEvents() {
+        VietnameseTelexHelper.attach(etQuickTask);
+
         // Quick Add Task khi an Enter tren ban phim
         etQuickTask.setOnEditorActionListener((v, actionId, event) -> {
             if (actionId == EditorInfo.IME_ACTION_DONE) {
@@ -163,6 +166,9 @@ public class TaskListActivity extends AppCompatActivity implements TaskAdapter.L
         });
 
         btnAddQuick.setOnClickListener(v -> performQuickAdd());
+
+        // Nut Lam moi du lieu truc tiep
+        btnRefresh.setOnClickListener(v -> performRefresh());
 
         // Nut Menu mo tuy chon
         btnMenu.setOnClickListener(v -> showMenuDialog());
@@ -246,32 +252,59 @@ public class TaskListActivity extends AppCompatActivity implements TaskAdapter.L
     }
 
     /**
-     * Chuyen doi giua phong cach Gradient mong mo (anh ben phai)
-     * va phong cach Toi gian thanh lich (anh ben trai).
+     * Thao tác làm mới dữ liệu trực tiếp khi bấm nút Refresh trên thanh tiêu đề:
+     * - Hiệu ứng xoay biểu tượng 360 độ
+     * - Tải lại danh sách công việc và danh mục từ Backend
      */
-    private void applyThemeMode(boolean isGradient) {
-        store.setGradientTheme(isGradient);
+    private void performRefresh() {
+        android.view.animation.RotateAnimation rotate = new android.view.animation.RotateAnimation(
+                0, 360,
+                android.view.animation.Animation.RELATIVE_TO_SELF, 0.5f,
+                android.view.animation.Animation.RELATIVE_TO_SELF, 0.5f
+        );
+        rotate.setDuration(500);
+        if (btnRefresh != null) btnRefresh.startAnimation(rotate);
+
+        loadTasks();
+        loadCategories();
+        Toast.makeText(this, "Đang làm mới dữ liệu...", Toast.LENGTH_SHORT).show();
+    }
+
+    /**
+     * Áp dụng chủ đề giao diện trong 6 chủ đề phong phú:
+     * 1. Mộng mơ (Pastel Lavender)
+     * 2. Tối giản (Minimalist Light)
+     * 3. Đại dương (Ocean Breeze)
+     * 4. Hoàng hôn (Sunset Glow)
+     * 5. Thiên nhiên (Emerald Mint)
+     * 6. Đêm huyền bí (Midnight Dark)
+     */
+    private void applyTheme(String themeId) {
+        store.setTheme(themeId);
         WindowInsetsControllerCompat controller = new WindowInsetsControllerCompat(getWindow(), getWindow().getDecorView());
 
-        if (isGradient) {
-            rootLayout.setBackgroundResource(R.drawable.bg_gradient_pastel);
-            getWindow().setStatusBarColor(Color.parseColor("#B29FE3"));
-            controller.setAppearanceLightStatusBars(false);
+        int textPrimary = ContextCompat.getColor(this, R.color.text_primary);
+        int textSec = ContextCompat.getColor(this, R.color.text_secondary);
+        int textMuted = ContextCompat.getColor(this, R.color.text_muted);
+        int primary = ContextCompat.getColor(this, R.color.primary);
 
-            tvAppTitle.setTextColor(Color.WHITE);
-            tvCategoryTitle.setTextColor(Color.WHITE);
-            tvTaskCount.setTextColor(Color.parseColor("#CCFFFFFF"));
+        switch (themeId) {
+            case TokenStore.THEME_MINIMAL:
+                rootLayout.setBackgroundResource(R.drawable.bg_minimal_light);
+                getWindow().setStatusBarColor(Color.parseColor("#F7F7FB"));
+                controller.setAppearanceLightStatusBars(true);
 
-            btnMenu.setColorFilter(Color.WHITE);
-            btnSearch.setColorFilter(Color.WHITE);
-            btnEditList.setColorFilter(Color.WHITE);
-            btnMoreOptions.setColorFilter(Color.WHITE);
+                tvAppTitle.setTextColor(textSec);
+                tvCategoryTitle.setTextColor(textPrimary);
+                tvTaskCount.setTextColor(textMuted);
 
-            layoutQuickAdd.setBackgroundResource(R.drawable.bg_quick_add_glass);
-            btnAddQuick.setColorFilter(Color.WHITE);
-            etQuickTask.setTextColor(Color.WHITE);
-            etQuickTask.setHintTextColor(Color.parseColor("#B3FFFFFF"));
+                btnMenu.setColorFilter(textSec);
+                if (btnRefresh != null) btnRefresh.setColorFilter(textSec);
+                btnSearch.setColorFilter(textSec);
+                btnEditList.setColorFilter(textSec);
+                btnMoreOptions.setColorFilter(textSec);
 
+<<<<<<< Updated upstream
             layoutSearchBox.setBackgroundResource(R.drawable.bg_quick_add_glass);
             ivSearchIcon.setColorFilter(Color.WHITE);
             btnCloseSearch.setColorFilter(Color.WHITE);
@@ -285,26 +318,32 @@ public class TaskListActivity extends AppCompatActivity implements TaskAdapter.L
             rootLayout.setBackgroundResource(R.drawable.bg_minimal_light);
             getWindow().setStatusBarColor(Color.parseColor("#F7F7FB"));
             controller.setAppearanceLightStatusBars(true);
+=======
+                layoutQuickAdd.setBackgroundResource(R.drawable.bg_quick_add_light);
+                btnAddQuick.setColorFilter(primary);
+                etQuickTask.setTextColor(textPrimary);
+                etQuickTask.setHintTextColor(textMuted);
+>>>>>>> Stashed changes
 
-            int textPrimary = ContextCompat.getColor(this, R.color.text_primary);
-            int textSec = ContextCompat.getColor(this, R.color.text_secondary);
-            int textMuted = ContextCompat.getColor(this, R.color.text_muted);
-            int primary = ContextCompat.getColor(this, R.color.primary);
+                layoutSearchBox.setBackgroundResource(R.drawable.bg_quick_add_light);
+                etSearchQuery.setTextColor(textPrimary);
+                etSearchQuery.setHintTextColor(textMuted);
+                btnCloseSearch.setColorFilter(textSec);
 
-            tvAppTitle.setTextColor(textSec);
-            tvCategoryTitle.setTextColor(textPrimary);
-            tvTaskCount.setTextColor(textMuted);
+                ivEmptyIcon.setColorFilter(textMuted);
+                tvEmptyTitle.setTextColor(textPrimary);
+                tvEmptySub.setTextColor(textSec);
+                break;
 
-            btnMenu.setColorFilter(textSec);
-            btnSearch.setColorFilter(textSec);
-            btnEditList.setColorFilter(textSec);
-            btnMoreOptions.setColorFilter(textSec);
+            case TokenStore.THEME_MIDNIGHT:
+                rootLayout.setBackgroundResource(R.drawable.bg_gradient_midnight);
+                getWindow().setStatusBarColor(Color.parseColor("#0F172A"));
+                controller.setAppearanceLightStatusBars(false);
 
-            layoutQuickAdd.setBackgroundResource(R.drawable.bg_quick_add_light);
-            btnAddQuick.setColorFilter(primary);
-            etQuickTask.setTextColor(textPrimary);
-            etQuickTask.setHintTextColor(textMuted);
+                setupVibrantThemeHeader(R.drawable.bg_quick_add_dark);
+                break;
 
+<<<<<<< Updated upstream
             layoutSearchBox.setBackgroundResource(R.drawable.bg_quick_add_light);
             ivSearchIcon.setColorFilter(primary);
             btnCloseSearch.setColorFilter(textSec);
@@ -314,7 +353,67 @@ public class TaskListActivity extends AppCompatActivity implements TaskAdapter.L
             ivEmptyIcon.setColorFilter(textMuted);
             tvEmptyTitle.setTextColor(textPrimary);
             tvEmptySub.setTextColor(textSec);
+=======
+            case TokenStore.THEME_OCEAN:
+                rootLayout.setBackgroundResource(R.drawable.bg_gradient_ocean);
+                getWindow().setStatusBarColor(Color.parseColor("#2563EB"));
+                controller.setAppearanceLightStatusBars(false);
+
+                setupVibrantThemeHeader(R.drawable.bg_quick_add_glass);
+                break;
+
+            case TokenStore.THEME_SUNSET:
+                rootLayout.setBackgroundResource(R.drawable.bg_gradient_sunset);
+                getWindow().setStatusBarColor(Color.parseColor("#EA580C"));
+                controller.setAppearanceLightStatusBars(false);
+
+                setupVibrantThemeHeader(R.drawable.bg_quick_add_glass);
+                break;
+
+            case TokenStore.THEME_EMERALD:
+                rootLayout.setBackgroundResource(R.drawable.bg_gradient_emerald);
+                getWindow().setStatusBarColor(Color.parseColor("#059669"));
+                controller.setAppearanceLightStatusBars(false);
+
+                setupVibrantThemeHeader(R.drawable.bg_quick_add_glass);
+                break;
+
+            case TokenStore.THEME_DREAMY:
+            default:
+                rootLayout.setBackgroundResource(R.drawable.bg_gradient_pastel);
+                getWindow().setStatusBarColor(Color.parseColor("#B29FE3"));
+                controller.setAppearanceLightStatusBars(false);
+
+                setupVibrantThemeHeader(R.drawable.bg_quick_add_glass);
+                break;
+>>>>>>> Stashed changes
         }
+    }
+
+    private void setupVibrantThemeHeader(int boxBackground) {
+        tvAppTitle.setTextColor(Color.WHITE);
+        tvCategoryTitle.setTextColor(Color.WHITE);
+        tvTaskCount.setTextColor(Color.parseColor("#CCFFFFFF"));
+
+        btnMenu.setColorFilter(Color.WHITE);
+        if (btnRefresh != null) btnRefresh.setColorFilter(Color.WHITE);
+        btnSearch.setColorFilter(Color.WHITE);
+        btnEditList.setColorFilter(Color.WHITE);
+        btnMoreOptions.setColorFilter(Color.WHITE);
+
+        layoutQuickAdd.setBackgroundResource(boxBackground);
+        btnAddQuick.setColorFilter(Color.WHITE);
+        etQuickTask.setTextColor(Color.WHITE);
+        etQuickTask.setHintTextColor(Color.parseColor("#B3FFFFFF"));
+
+        layoutSearchBox.setBackgroundResource(boxBackground);
+        etSearchQuery.setTextColor(Color.WHITE);
+        etSearchQuery.setHintTextColor(Color.parseColor("#CCFFFFFF"));
+        btnCloseSearch.setColorFilter(Color.WHITE);
+
+        ivEmptyIcon.setColorFilter(Color.WHITE);
+        tvEmptyTitle.setTextColor(Color.WHITE);
+        tvEmptySub.setTextColor(Color.parseColor("#E6FFFFFF"));
     }
 
     /** Them nhanh cong viec qua thanh Quick Add */
@@ -324,6 +423,7 @@ public class TaskListActivity extends AppCompatActivity implements TaskAdapter.L
             Toast.makeText(this, "Vui lòng nhập tên công việc", Toast.LENGTH_SHORT).show();
             return;
         }
+        title = VietnameseTelexHelper.autoAccentSentence(title);
 
         pbQuickAdd.setVisibility(View.VISIBLE);
         btnAddQuick.setVisibility(View.GONE);
@@ -441,23 +541,27 @@ public class TaskListActivity extends AppCompatActivity implements TaskAdapter.L
         }
     }
 
-    /** Loc va cap nhat giao dien danh sach cung nhu so dem "0/9" */
+        /**
+     * Lọc và cập nhật danh sách công việc, tìm kiếm thông minh có dấu/không dấu và số đếm:
+     * - Khi tìm kiếm: tìm kiếm toàn diện xuyên suốt mọi ngày và danh mục, không bị giới hạn bộ lọc ngày.
+     * - Khi không tìm kiếm: áp dụng các bộ lọc ngày, trạng thái, gắn sao, danh mục.
+     */
     private void applyFilter() {
         List<Models.Task> shown = new ArrayList<>();
         int doneCount = 0;
+        boolean isSearching = !searchQuery.isEmpty();
 
         for (Models.Task t : allTasks) {
-            if (filterDate != null && !filterDate.equals(t.taskDate)) continue;
-            if (filterStatus != null && !filterStatus.equals(t.status)) continue;
-            if (filterStarred && !"HIGH".equals(t.priority)) continue;
-            if (filterCategoryId != null && !filterCategoryId.equals(t.categoryId)) continue;
-
-            if (!searchQuery.isEmpty()) {
-                String title = t.title != null ? t.title.toLowerCase() : "";
-                String desc = t.description != null ? t.description.toLowerCase() : "";
-                if (!title.contains(searchQuery.toLowerCase()) && !desc.contains(searchQuery.toLowerCase())) {
+            if (isSearching) {
+                // Tìm kiếm thông minh: tiêu đề và mô tả
+                if (!matchesSearch(t.title, t.description, searchQuery)) {
                     continue;
                 }
+            } else {
+                if (filterDate != null && !filterDate.equals(t.taskDate)) continue;
+                if (filterStatus != null && !filterStatus.equals(t.status)) continue;
+                if (filterStarred && !"HIGH".equals(t.priority)) continue;
+                if (filterCategoryId != null && !filterCategoryId.equals(t.categoryId)) continue;
             }
 
             shown.add(t);
@@ -467,6 +571,7 @@ public class TaskListActivity extends AppCompatActivity implements TaskAdapter.L
         adapter.setItems(shown);
         tvEmpty.setVisibility(shown.isEmpty() ? View.VISIBLE : View.GONE);
 
+<<<<<<< Updated upstream
         // Cap nhat tieu de danh sach
         if (filterCategoryName != null) {
             tvCategoryTitle.setText(filterCategoryName);
@@ -476,12 +581,72 @@ public class TaskListActivity extends AppCompatActivity implements TaskAdapter.L
                     : "Ngày " + TimeUtil.prettyDate(filterDate));
         } else if (filterStarred) {
             tvCategoryTitle.setText("Quan trọng");
+=======
+        if (isSearching) {
+            tvCategoryTitle.setText("Tìm: \"" + searchQuery + "\"");
+            tvTaskCount.setText(shown.size() + " kết quả");
+            tvEmptyTitle.setText("Không tìm thấy kết quả");
+            tvEmptySub.setText("Không có công việc nào khớp với từ khóa \"" + searchQuery + "\"");
+>>>>>>> Stashed changes
         } else {
-            tvCategoryTitle.setText("Công việc");
+            // Cập nhật tiêu đề danh sách
+            if (filterCategoryName != null) {
+                tvCategoryTitle.setText(filterCategoryName);
+            } else if (filterDate != null) {
+                tvCategoryTitle.setText("Hôm nay");
+            } else if (filterStarred) {
+                tvCategoryTitle.setText("Quan trọng");
+            } else {
+                tvCategoryTitle.setText("Công việc");
+            }
+
+            // Cập nhật số đếm "0/9" theo đúng thiết kế
+            tvTaskCount.setText(doneCount + "/" + shown.size());
+            tvEmptyTitle.setText("Danh sách trống");
+            tvEmptySub.setText("Nhập việc vào ô 'Add a task...' ở trên\nhoặc bấm nút ＋ bên dưới.");
+        }
+    }
+
+    /**
+     * So khớp tìm kiếm thông minh:
+     * - Hỗ trợ cả gõ có dấu lẫn không dấu (hoc -> Học, do an -> Đồ án, bao cao -> Báo cáo)
+     * - Tìm kiếm theo từng từ khóa (multi-token search)
+     * - So khớp cả tiêu đề lẫn phần mô tả chi tiết
+     */
+    private boolean matchesSearch(String title, String desc, String query) {
+        if (query == null || query.trim().isEmpty()) return true;
+
+        String qNorm = VietnameseTelexHelper.stripAccents(query);
+        String titleNorm = VietnameseTelexHelper.stripAccents(title);
+        String descNorm = VietnameseTelexHelper.stripAccents(desc);
+
+        // So khớp trực tiếp chuỗi không dấu
+        if (titleNorm.contains(qNorm) || descNorm.contains(qNorm)) {
+            return true;
         }
 
-        // Cap nhat so dem "0/9" theo dung thiet ke anh mau
-        tvTaskCount.setText(doneCount + "/" + shown.size());
+        // So khớp theo từng từ đơn (tất cả các từ khóa gõ vào đều phải xuất hiện trong tiêu đề hoặc mô tả)
+        String[] tokens = qNorm.split("\\s+");
+        boolean allMatch = true;
+        for (String token : tokens) {
+            if (token.isEmpty()) continue;
+            if (!titleNorm.contains(token) && !descNorm.contains(token)) {
+                allMatch = false;
+                break;
+            }
+        }
+        if (allMatch) return true;
+
+        // Thử giải mã Telex nếu người dùng đang gõ Telex dở dang (ví dụ: hocj, toanf)
+        String telexConverted = VietnameseTelexHelper.convertTelex(query);
+        if (!telexConverted.equals(query)) {
+            String qTelexNorm = VietnameseTelexHelper.stripAccents(telexConverted);
+            if (titleNorm.contains(qTelexNorm) || descNorm.contains(qTelexNorm)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /** Click 1 cham nut Star de danh dau viec quan trong (High Priority) */
@@ -558,6 +723,7 @@ public class TaskListActivity extends AppCompatActivity implements TaskAdapter.L
 
         TextView tvSheetTitle = view.findViewById(R.id.tvSheetTitle);
         TextView tvSheetTime = view.findViewById(R.id.tvSheetTime);
+        ImageView ivSheetTimeIcon = view.findViewById(R.id.ivSheetTimeIcon);
         TextView tvSheetDescription = view.findViewById(R.id.tvSheetDescription);
         TextView tvSheetStatusBadge = view.findViewById(R.id.tvSheetStatusBadge);
         TextView tvSheetPriorityBadge = view.findViewById(R.id.tvSheetPriorityBadge);
@@ -582,11 +748,13 @@ public class TaskListActivity extends AppCompatActivity implements TaskAdapter.L
         boolean isOverdue = (due > 0 && due < now && !"DONE".equals(task.status));
 
         if (isOverdue) {
-            tvSheetTime.setText("📅 " + dateStr + timeStr + " • ⚠ ĐÃ QUÁ HẠN!");
+            tvSheetTime.setText(dateStr + timeStr + " • ĐÃ QUÁ HẠN!");
             tvSheetTime.setTextColor(getColor(R.color.rose_primary));
+            ivSheetTimeIcon.setImageTintList(ColorStateList.valueOf(getColor(R.color.rose_primary)));
         } else {
-            tvSheetTime.setText("📅 " + dateStr + timeStr);
+            tvSheetTime.setText(dateStr + timeStr);
             tvSheetTime.setTextColor(getColor(R.color.indigo_primary));
+            ivSheetTimeIcon.setImageTintList(ColorStateList.valueOf(getColor(R.color.indigo_primary)));
         }
 
         if ("DONE".equals(task.status)) {
@@ -604,7 +772,7 @@ public class TaskListActivity extends AppCompatActivity implements TaskAdapter.L
         }
 
         if ("HIGH".equals(task.priority)) {
-            tvSheetPriorityBadge.setText("⭐ Ưu tiên Cao");
+            tvSheetPriorityBadge.setText("Ưu tiên Cao");
             tvSheetPriorityBadge.setTextColor(getColor(R.color.primary));
         } else if ("LOW".equals(task.priority)) {
             tvSheetPriorityBadge.setText("Ưu tiên Thấp");
@@ -615,20 +783,22 @@ public class TaskListActivity extends AppCompatActivity implements TaskAdapter.L
         }
 
         if (task.categoryName != null) {
-            tvSheetCategoryBadge.setText("🏷️ " + task.categoryName);
+            tvSheetCategoryBadge.setText(task.categoryName);
         } else {
             tvSheetCategoryBadge.setText("Chưa phân loại");
         }
 
         if (!"DONE".equals(task.status)) {
-            btnSheetToggleDone.setText("✓ Đánh dấu ĐÃ HOÀN THÀNH");
+            btnSheetToggleDone.setText("Đánh dấu ĐÃ HOÀN THÀNH");
+            btnSheetToggleDone.setIconResource(R.drawable.ic_check);
             btnSheetToggleDone.setBackgroundTintList(ColorStateList.valueOf(getColor(R.color.primary)));
             btnSheetToggleDone.setOnClickListener(v -> {
                 dialog.dismiss();
                 updateTaskStatus(task.id, "DONE");
             });
         } else {
-            btnSheetToggleDone.setText("⏳ Đánh dấu CHƯA HOÀN THÀNH");
+            btnSheetToggleDone.setText("Đánh dấu CHƯA HOÀN THÀNH");
+            btnSheetToggleDone.setIconResource(R.drawable.ic_clock);
             btnSheetToggleDone.setBackgroundTintList(ColorStateList.valueOf(getColor(R.color.amber_primary)));
             btnSheetToggleDone.setOnClickListener(v -> {
                 dialog.dismiss();
@@ -692,11 +862,11 @@ public class TaskListActivity extends AppCompatActivity implements TaskAdapter.L
     /** Chon danh muc de loc cong viec (nhu Groceries) */
     private void showCategoryPicker() {
         List<String> items = new ArrayList<>();
-        items.add("✨ Tất cả danh mục");
+        items.add("Tất cả danh mục");
         for (Models.Category c : categories) {
-            items.add("🏷️ " + c.name);
+            items.add(c.name);
         }
-        items.add("➕ Quản lý / Thêm danh mục mới...");
+        items.add("Quản lý / Thêm danh mục mới...");
 
         new AlertDialog.Builder(this)
                 .setTitle("Chọn danh sách / Danh mục")
@@ -717,16 +887,12 @@ public class TaskListActivity extends AppCompatActivity implements TaskAdapter.L
                 .show();
     }
 
-    /** Menu tuy chon chinh cua app */
+        /** Menu tùy chọn chính của app */
     private void showMenuDialog() {
-        boolean isGrad = store.isGradientTheme();
-        String themeText = isGrad ? "🎨 Chuyển sang giao diện Tối giản (Minimalist)" : "🎨 Chuyển sang giao diện Mộng mơ (Pastel Gradient)";
-
         String[] options = {
-                themeText,
-                "🏷️ Quản lý danh mục",
+                "🎨 Đổi giao diện (6 chủ đề)",
+                "📁 Quản lý danh mục",
                 "📅 Lọc công việc theo ngày",
-                "🔄 Làm mới dữ liệu",
                 "🚪 Đăng xuất"
         };
 
@@ -735,8 +901,7 @@ public class TaskListActivity extends AppCompatActivity implements TaskAdapter.L
                 .setItems(options, (dialog, which) -> {
                     switch (which) {
                         case 0:
-                            applyThemeMode(!isGrad);
-                            Toast.makeText(this, !isGrad ? "Đã chuyển sang giao diện Gradient" : "Đã chuyển sang giao diện Tối giản", Toast.LENGTH_SHORT).show();
+                            showThemePickerDialog();
                             break;
                         case 1:
                             startActivity(new Intent(this, CategoryActivity.class));
@@ -745,15 +910,50 @@ public class TaskListActivity extends AppCompatActivity implements TaskAdapter.L
                             pickDate();
                             break;
                         case 3:
-                            loadTasks();
-                            loadCategories();
-                            Toast.makeText(this, "🔄 Đang cập nhật dữ liệu...", Toast.LENGTH_SHORT).show();
-                            break;
-                        case 4:
                             confirmLogout();
                             break;
                     }
                 })
+                .show();
+    }
+
+    /** Hộp thoại chọn trong 6 chủ đề giao diện trực quan */
+    private void showThemePickerDialog() {
+        String[] themeNames = {
+                "🌸 Mộng mơ (Pastel Lavender)",
+                "☁️ Tối giản (Minimalist Light)",
+                "🌊 Đại dương (Ocean Breeze)",
+                "🌅 Hoàng hôn (Sunset Glow)",
+                "🍃 Thiên nhiên (Emerald Mint)",
+                "🌙 Đêm huyền bí (Midnight Dark)"
+        };
+        String[] themeIds = {
+                TokenStore.THEME_DREAMY,
+                TokenStore.THEME_MINIMAL,
+                TokenStore.THEME_OCEAN,
+                TokenStore.THEME_SUNSET,
+                TokenStore.THEME_EMERALD,
+                TokenStore.THEME_MIDNIGHT
+        };
+
+        String currentTheme = store.getTheme();
+        int selectedIndex = 0;
+        for (int i = 0; i < themeIds.length; i++) {
+            if (themeIds[i].equals(currentTheme)) {
+                selectedIndex = i;
+                break;
+            }
+        }
+
+        new AlertDialog.Builder(this)
+                .setTitle("Chọn chủ đề giao diện")
+                .setSingleChoiceItems(themeNames, selectedIndex, (dialog, which) -> {
+                    String chosenTheme = themeIds[which];
+                    applyTheme(chosenTheme);
+                    Toast.makeText(this, "Đã áp dụng: " + themeNames[which], Toast.LENGTH_SHORT).show();
+                    dialog.dismiss();
+                })
+                .setNegativeButton("Đóng", null)
                 .show();
     }
 

@@ -678,6 +678,19 @@ public class VietnameseTelexHelper implements TextWatcher {
 
         return result.toString();
     }
+
+    /**
+     * Bỏ dấu tiếng Việt (chuyển có dấu -> không dấu) phục vụ tìm kiếm thông minh:
+     * "Học tập" -> "hoc tap"
+     * "Đồ án tốt nghiệp" -> "do an tot nghiep"
+     */
+    public static String stripAccents(String s) {
+        if (s == null) return "";
+        String normalized = java.text.Normalizer.normalize(s, java.text.Normalizer.Form.NFD);
+        String result = normalized.replaceAll("\\p{InCombiningDiacriticalMarks}+", "");
+        result = result.replace('đ', 'd').replace('Đ', 'd');
+        return result.toLowerCase(java.util.Locale.ROOT).trim();
+    }
 }
 
 

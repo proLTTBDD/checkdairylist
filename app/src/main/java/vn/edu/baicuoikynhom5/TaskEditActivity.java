@@ -181,14 +181,14 @@ public class TaskEditActivity extends AppCompatActivity {
             tvSelectedTimeDisplay.setText("Cả ngày (Bấm để đặt giờ)");
             tvSelectedTimeDisplay.setTextColor(getColor(R.color.text_secondary));
             if (tvTimeActionHint != null) {
-                tvTimeActionHint.setText("Chọn giờ ⏰");
+                tvTimeActionHint.setText("Chọn giờ");
             }
             btnClearTime.setVisibility(View.GONE);
         } else {
-            tvSelectedTimeDisplay.setText("⏰ " + selectedTime);
+            tvSelectedTimeDisplay.setText(selectedTime);
             tvSelectedTimeDisplay.setTextColor(getColor(R.color.indigo_primary));
             if (tvTimeActionHint != null) {
-                tvTimeActionHint.setText("Đổi giờ ⏰");
+                tvTimeActionHint.setText("Đổi giờ");
             }
             btnClearTime.setVisibility(View.VISIBLE);
         }

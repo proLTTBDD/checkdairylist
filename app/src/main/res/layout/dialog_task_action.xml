@@ -10,7 +10,7 @@
     android:paddingEnd="22dp"
     android:paddingBottom="28dp">
 
-    <!-- Thanh keo BottomSheet -->
+    <!-- Thanh kéo BottomSheet -->
     <View
         android:layout_width="40dp"
         android:layout_height="4dp"
@@ -19,7 +19,7 @@
         android:background="@drawable/bg_pill_small"
         android:backgroundTint="@color/card_border" />
 
-    <!-- Dong badge trang thai & uu tien -->
+    <!-- Dòng badge trạng thái & ưu tiên -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -52,7 +52,7 @@
             android:paddingTop="4dp"
             android:paddingEnd="10dp"
             android:paddingBottom="4dp"
-            android:text="⭐ Ưu tiên Cao"
+            android:text="Ưu tiên Cao"
             android:textColor="@color/primary"
             android:textSize="12sp"
             android:textStyle="bold" />
@@ -62,16 +62,32 @@
             android:layout_height="0dp"
             android:layout_weight="1" />
 
-        <TextView
-            android:id="@+id/tvSheetCategoryBadge"
+        <LinearLayout
+            android:id="@+id/layoutSheetCategory"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Công việc"
-            android:textColor="@color/text_secondary"
-            android:textSize="13sp" />
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageView
+                android:layout_width="14dp"
+                android:layout_height="14dp"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_tag"
+                app:tint="@color/text_secondary" />
+
+            <TextView
+                android:id="@+id/tvSheetCategoryBadge"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="5dp"
+                android:text="Công việc"
+                android:textColor="@color/text_secondary"
+                android:textSize="13sp" />
+        </LinearLayout>
     </LinearLayout>
 
-    <!-- Tieu de cong viec -->
+    <!-- Tiêu đề công việc -->
     <TextView
         android:id="@+id/tvSheetTitle"
         android:layout_width="match_parent"
@@ -82,18 +98,35 @@
         android:textSize="20sp"
         android:textStyle="bold" />
 
-    <!-- Thoi gian & Canh bao qua han -->
-    <TextView
-        android:id="@+id/tvSheetTime"
+    <!-- Thời gian & Cảnh báo quá hạn -->
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="6dp"
-        android:text="📅 Hôm nay lúc 14:00"
-        android:textColor="@color/primary"
-        android:textSize="14sp"
-        android:textStyle="bold" />
+        android:layout_marginTop="8dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
 
-    <!-- Mo ta chi tiet neu co -->
+        <ImageView
+            android:id="@+id/ivSheetTimeIcon"
+            android:layout_width="16dp"
+            android:layout_height="16dp"
+            android:contentDescription="@null"
+            android:src="@drawable/ic_calendar"
+            app:tint="@color/indigo_primary" />
+
+        <TextView
+            android:id="@+id/tvSheetTime"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:layout_weight="1"
+            android:text="Hôm nay lúc 14:00"
+            android:textColor="@color/indigo_primary"
+            android:textSize="14sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <!-- Mô tả chi tiết nếu có -->
     <TextView
         android:id="@+id/tvSheetDescription"
         android:layout_width="match_parent"
@@ -104,7 +137,7 @@
         android:textSize="14sp"
         android:visibility="gone" />
 
-    <!-- Duong ngan cach -->
+    <!-- Đường ngăn cách -->
     <View
         android:layout_width="match_parent"
         android:layout_height="1dp"
@@ -112,44 +145,53 @@
         android:layout_marginBottom="18dp"
         android:background="@color/card_border" />
 
-    <!-- 1. Nut Chon Da hoan thanh / Chua hoan thanh -->
+    <!-- 1. Nút Chọn Đã hoàn thành / Chưa hoàn thành -->
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btnSheetToggleDone"
         style="@style/Widget.Material3.Button"
         android:layout_width="match_parent"
         android:layout_height="52dp"
-        android:text="✓ Đánh dấu ĐÃ HOÀN THÀNH"
+        android:text="Đánh dấu ĐÃ HOÀN THÀNH"
         android:textSize="15sp"
         app:backgroundTint="@color/primary"
         app:cornerRadius="16dp"
         app:icon="@drawable/ic_check"
-        app:iconGravity="textStart" />
+        app:iconGravity="textStart"
+        app:iconPadding="10dp"
+        app:iconSize="20dp" />
 
-    <!-- 2. Nut Chinh sua cong viec -->
+    <!-- 2. Nút Chỉnh sửa công việc -->
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btnSheetEdit"
         style="@style/Widget.Material3.Button.OutlinedButton"
         android:layout_width="match_parent"
         android:layout_height="50dp"
         android:layout_marginTop="10dp"
-        android:text="✏️ Chỉnh sửa chi tiết"
+        android:text="Chỉnh sửa chi tiết"
         android:textColor="@color/primary"
         android:textSize="14sp"
         app:cornerRadius="16dp"
+        app:icon="@drawable/ic_edit_pencil"
+        app:iconGravity="textStart"
+        app:iconPadding="10dp"
+        app:iconSize="20dp"
+        app:iconTint="@color/primary"
         app:strokeColor="@color/primary" />
 
-    <!-- 3. Nut Xoa cong viec -->
+    <!-- 3. Nút Xóa công việc -->
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btnSheetDelete"
         style="@style/Widget.Material3.Button.TextButton"
         android:layout_width="match_parent"
         android:layout_height="48dp"
         android:layout_marginTop="6dp"
-        android:text="🗑️ Xóa công việc này"
+        android:text="Xóa công việc này"
         android:textColor="@color/rose_primary"
         android:textSize="14sp"
         app:icon="@drawable/ic_delete"
         app:iconGravity="textStart"
+        app:iconPadding="10dp"
+        app:iconSize="20dp"
         app:iconTint="@color/rose_primary" />
 
 </LinearLayout>

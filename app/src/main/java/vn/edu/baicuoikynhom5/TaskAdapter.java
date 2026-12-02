@@ -111,16 +111,16 @@ public class TaskAdapter extends RecyclerView.Adapter<TaskAdapter.Holder> {
         // 3. Nút Star (Đánh dấu việc quan trọng)
         if (starred) {
             h.star.setImageResource(R.drawable.ic_star_filled);
-            h.star.setImageTintList(ColorStateList.valueOf(ContextCompat.getColor(ctx, R.color.star_active)));
+            h.star.setImageTintList(null); // ic_star_filled đã có màu riêng
         } else {
             h.star.setImageResource(R.drawable.ic_star_outline);
-            h.star.setImageTintList(ColorStateList.valueOf(ContextCompat.getColor(ctx, R.color.star_inactive)));
+            h.star.setImageTintList(null); // ic_star_outline đã có màu riêng
         }
 
         // 4. Thông tin phụ (Danh mục, Giờ, Đếm ngược / Quá hạn)
         StringBuilder sb = new StringBuilder();
         if (t.categoryName != null && !t.categoryName.trim().isEmpty()) {
-            sb.append("🏷 ").append(t.categoryName.trim());
+            sb.append(t.categoryName.trim());
         }
         if (t.taskDate != null && !t.taskDate.trim().isEmpty()) {
             if (sb.length() > 0) sb.append("  •  ");
