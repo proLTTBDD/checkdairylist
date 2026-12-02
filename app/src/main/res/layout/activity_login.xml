@@ -95,15 +95,20 @@
 
                 <!-- Input Email — icon SVG envelope -->
                 <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/tilEmail"
                     style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="20dp"
                     android:hint="Email"
+                    app:boxBackgroundColor="#FAF9FE"
                     app:boxCornerRadiusBottomEnd="16dp"
                     app:boxCornerRadiusBottomStart="16dp"
                     app:boxCornerRadiusTopEnd="16dp"
                     app:boxCornerRadiusTopStart="16dp"
+                    app:boxStrokeColor="@color/selector_input_stroke"
+                    app:boxStrokeWidth="1dp"
+                    app:boxStrokeWidthFocused="1.8dp"
                     app:startIconDrawable="@drawable/ic_email"
                     app:startIconTint="@color/primary">
 
@@ -111,22 +116,31 @@
                         android:id="@+id/etEmail"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:imeOptions="actionNext"
                         android:inputType="textEmailAddress"
+                        android:maxLines="1"
+                        android:singleLine="true"
                         android:textColor="@color/text_primary" />
                 </com.google.android.material.textfield.TextInputLayout>
 
                 <!-- Input Password — icon SVG lock -->
                 <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/tilPassword"
                     style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="14dp"
                     android:hint="Mật khẩu"
+                    app:boxBackgroundColor="#FAF9FE"
                     app:boxCornerRadiusBottomEnd="16dp"
                     app:boxCornerRadiusBottomStart="16dp"
                     app:boxCornerRadiusTopEnd="16dp"
                     app:boxCornerRadiusTopStart="16dp"
+                    app:boxStrokeColor="@color/selector_input_stroke"
+                    app:boxStrokeWidth="1dp"
+                    app:boxStrokeWidthFocused="1.8dp"
                     app:endIconMode="password_toggle"
+                    app:endIconTint="@color/text_secondary"
                     app:startIconDrawable="@drawable/ic_lock"
                     app:startIconTint="@color/primary">
 
@@ -134,7 +148,11 @@
                         android:id="@+id/etPassword"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:imeOptions="actionDone"
                         android:inputType="textPassword"
+                        android:maxLines="1"
+                        android:scrollHorizontally="true"
+                        android:singleLine="true"
                         android:textColor="@color/text_primary" />
                 </com.google.android.material.textfield.TextInputLayout>
 
@@ -145,12 +163,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="52dp"
                     android:layout_marginTop="24dp"
-                    android:text="Đăng nhập"
-                    app:icon="@drawable/ic_logout"
-                    app:iconGravity="textEnd"
-                    app:iconPadding="10dp"
-                    app:iconSize="20dp"
-                    app:iconTint="@color/white" />
+                    android:text="Đăng nhập" />
 
                 <!-- Go to register -->
                 <com.google.android.material.button.MaterialButton
@@ -161,12 +174,7 @@
                     android:layout_marginTop="8dp"
                     android:text="Chưa có tài khoản? Đăng ký ngay"
                     android:textColor="@color/primary"
-                    android:textStyle="bold"
-                    app:icon="@drawable/ic_add"
-                    app:iconGravity="textEnd"
-                    app:iconPadding="6dp"
-                    app:iconSize="18dp"
-                    app:iconTint="@color/primary" />
+                    android:textStyle="bold" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 

@@ -1,22 +1,28 @@
 package vn.edu.baicuoikynhom5;
 
+import android.content.Intent;
 import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
+import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.inputmethod.EditorInfo;
 import android.widget.EditText;
+import android.widget.FrameLayout;
 import android.widget.ImageView;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 
-import android.widget.Toast;
-
 import androidx.annotation.NonNull;
-import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
+
+import com.google.android.material.bottomsheet.BottomSheetDialog;
+import com.google.android.material.button.MaterialButton;
+import com.google.android.material.textfield.TextInputLayout;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -31,7 +37,6 @@ import vn.edu.baicuoikynhom5.api.Models;
 /** Quản lý danh mục: xem, thêm, xóa. (Xóa danh mục không xóa task: task chuyển về "không có danh mục".) */
 public class CategoryActivity extends AppCompatActivity {
 
-    private static final String[] COLOR_NAMES = {"Xanh lá", "Xanh dương", "Cam", "Đỏ", "Tím", "Hồng"};
     private static final String[] COLOR_VALUES = {"#4CAF50", "#2196F3", "#FF9800", "#F44336", "#7E57C2", "#EC407A"};
 
     private ApiService api;
@@ -60,38 +65,27 @@ public class CategoryActivity extends AppCompatActivity {
                 Models.Category c = items.get(position);
                 h.name.setText(c.name);
 
-                // Parse màu — mặc định tím nếu lỗi
                 int colorInt = Color.parseColor("#7E57C2");
                 try {
                     colorInt = Color.parseColor(c.color);
-                } catch (Exception ignored) { }
+                } catch (Exception ignored) {
+                }
 
-                // Tạo hình tròn màu trực tiếp bằng GradientDrawable
-                // (setBackgroundTintList không ổn định trên mọi thiết bị)
                 GradientDrawable circle = new GradientDrawable();
                 circle.setShape(GradientDrawable.OVAL);
                 circle.setColor(colorInt);
                 h.color.setBackground(circle);
 
-                // Chọn icon theo tên danh mục
-                String lower = c.name != null ? c.name.toLowerCase() : "";
-                if (lower.contains("học") || lower.contains("hoc") || lower.contains("study") || lower.contains("sách")) {
-                    h.color.setImageResource(R.drawable.ic_sparkle);
-                } else if (lower.contains("việc") || lower.contains("viec") || lower.contains("work") || lower.contains("công") || lower.contains("cong")) {
-                    h.color.setImageResource(R.drawable.ic_calendar);
-                } else if (lower.contains("nhân") || lower.contains("nhan") || lower.contains("personal") || lower.contains("tôi")) {
-                    h.color.setImageResource(R.drawable.ic_person);
-                } else {
-                    h.color.setImageResource(R.drawable.ic_tag);
-                }
-                // Icon luôn trắng để nổi bật trên nền màu
+                h.color.setImageResource(UiDialogs.categoryIconRes(c.name));
                 h.color.setColorFilter(Color.WHITE);
 
                 h.delete.setOnClickListener(v -> confirmDelete(c));
             }
 
             @Override
-            public int getItemCount() { return items.size(); }
+            public int getItemCount() {
+                return items.size();
+            }
         };
         RecyclerView rv = findViewById(R.id.rvCategories);
         rv.setLayoutManager(new LinearLayoutManager(this));
@@ -114,86 +108,177 @@ public class CategoryActivity extends AppCompatActivity {
             }
 
             @Override
-            public void onFailure(Call<List<Models.Category>> call, Throwable t) { networkError(); }
+            public void onFailure(Call<List<Models.Category>> call, Throwable t) {
+                networkError();
+            }
         });
     }
 
     private void showAddDialog() {
-        final EditText et = new EditText(this);
-        et.setHint("Tên danh mục");
-        et.setSingleLine(true);
-        VietnameseTelexHelper.attach(et);
-        final android.widget.Spinner spColor = new android.widget.Spinner(this);
-        spColor.setAdapter(new android.widget.ArrayAdapter<>(this,
-                android.R.layout.simple_spinner_dropdown_item, COLOR_NAMES));
-        android.widget.LinearLayout box = new android.widget.LinearLayout(this);
-        box.setOrientation(android.widget.LinearLayout.VERTICAL);
-        int pad = (int) (20 * getResources().getDisplayMetrics().density);
-        box.setPadding(pad, pad / 2, pad, 0);
-        box.addView(et);
-        box.addView(spColor);
-        new AlertDialog.Builder(this)
-                .setTitle("Thêm danh mục")
-                .setView(box)
-                .setNegativeButton("Hủy", null)
-                .setPositiveButton("Thêm", (d, w) -> {
-                    String name = et.getText().toString().trim();
-                    if (name.isEmpty()) {
-                        Toast.makeText(this, "Tên danh mục không được để trống", Toast.LENGTH_SHORT).show();
-                        return;
-                    }
-                    api.createCategory(new Models.CategoryRequest(name, COLOR_VALUES[spColor.getSelectedItemPosition()]))
-                            .enqueue(new Callback<Models.Category>() {
-                                @Override
-                                public void onResponse(Call<Models.Category> call, Response<Models.Category> r) {
-                                    if (r.isSuccessful()) load();
-                                    else handleError(r);
-                                }
+        View view = getLayoutInflater().inflate(R.layout.dialog_add_category, null);
+        BottomSheetDialog dialog = UiDialogs.createBottomSheet(this, view);
 
-                                @Override
-                                public void onFailure(Call<Models.Category> call, Throwable t) { networkError(); }
-                            });
-                }).show();
+        TextInputLayout tilName = view.findViewById(R.id.tilCategoryName);
+        EditText etName = view.findViewById(R.id.etCategoryName);
+        LinearLayout containerColors = view.findViewById(R.id.containerColors);
+        MaterialButton btnCancel = view.findViewById(R.id.btnCancelCategory);
+        MaterialButton btnSave = view.findViewById(R.id.btnSaveCategory);
+
+        VietnameseTelexHelper.attach(etName);
+        LoginActivity.applySingleLineInputGuard(etName);
+
+        final int[] selectedColorIndex = {4}; // Mặc định màu Tím chủ đạo (#7E57C2)
+        final List<ImageView> checkIcons = new ArrayList<>();
+        final List<FrameLayout> swatchFrames = new ArrayList<>();
+
+        float density = getResources().getDisplayMetrics().density;
+        int swatchSize = (int) (42 * density);
+        int checkSize = (int) (20 * density);
+
+        for (int i = 0; i < COLOR_VALUES.length; i++) {
+            final int index = i;
+            int colorInt = Color.parseColor(COLOR_VALUES[i]);
+
+            LinearLayout wrapper = new LinearLayout(this);
+            wrapper.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+            wrapper.setGravity(Gravity.CENTER);
+
+            FrameLayout swatch = new FrameLayout(this);
+            swatch.setLayoutParams(new LinearLayout.LayoutParams(swatchSize, swatchSize));
+            swatch.setClickable(true);
+            swatch.setFocusable(true);
+
+            GradientDrawable circle = new GradientDrawable();
+            circle.setShape(GradientDrawable.OVAL);
+            circle.setColor(colorInt);
+            swatch.setBackground(circle);
+
+            ImageView ivCheck = new ImageView(this);
+            FrameLayout.LayoutParams checkLp = new FrameLayout.LayoutParams(checkSize, checkSize, Gravity.CENTER);
+            ivCheck.setLayoutParams(checkLp);
+            ivCheck.setImageResource(R.drawable.ic_check);
+            ivCheck.setColorFilter(Color.WHITE);
+            ivCheck.setVisibility(i == selectedColorIndex[0] ? View.VISIBLE : View.GONE);
+
+            swatch.addView(ivCheck);
+            wrapper.addView(swatch);
+            containerColors.addView(wrapper);
+
+            checkIcons.add(ivCheck);
+            swatchFrames.add(swatch);
+
+            swatch.setOnClickListener(v -> {
+                selectedColorIndex[0] = index;
+                for (int j = 0; j < checkIcons.size(); j++) {
+                    checkIcons.get(j).setVisibility(j == index ? View.VISIBLE : View.GONE);
+                    swatchFrames.get(j).setScaleX(j == index ? 1.12f : 1.0f);
+                    swatchFrames.get(j).setScaleY(j == index ? 1.12f : 1.0f);
+                }
+            });
+            swatch.setScaleX(i == selectedColorIndex[0] ? 1.12f : 1.0f);
+            swatch.setScaleY(i == selectedColorIndex[0] ? 1.12f : 1.0f);
+        }
+
+        Runnable submitAction = () -> {
+            String name = etName.getText().toString().trim();
+            if (name.isEmpty()) {
+                tilName.setError("Vui lòng nhập tên danh mục");
+                return;
+            }
+            tilName.setError(null);
+            btnSave.setEnabled(false);
+            api.createCategory(new Models.CategoryRequest(name, COLOR_VALUES[selectedColorIndex[0]]))
+                    .enqueue(new Callback<Models.Category>() {
+                        @Override
+                        public void onResponse(Call<Models.Category> call, Response<Models.Category> r) {
+                            btnSave.setEnabled(true);
+                            if (r.isSuccessful()) {
+                                dialog.dismiss();
+                                UiNotifier.showSuccess(CategoryActivity.this, "Đã lưu danh mục mới", name);
+                                load();
+                            } else {
+                                handleError(r);
+                            }
+                        }
+
+                        @Override
+                        public void onFailure(Call<Models.Category> call, Throwable t) {
+                            btnSave.setEnabled(true);
+                            networkError();
+                        }
+                    });
+        };
+
+        etName.setOnEditorActionListener((v, actionId, event) -> {
+            if (actionId == EditorInfo.IME_ACTION_DONE) {
+                submitAction.run();
+                return true;
+            }
+            return false;
+        });
+
+        btnCancel.setOnClickListener(v -> dialog.dismiss());
+        btnSave.setOnClickListener(v -> submitAction.run());
+
+        dialog.show();
     }
 
     private void confirmDelete(Models.Category c) {
-        new AlertDialog.Builder(this)
-                .setTitle("Xóa danh mục \"" + c.name + "\"?")
-                .setMessage("Các công việc thuộc danh mục này vẫn được giữ lại.")
-                .setNegativeButton("Hủy", null)
-                .setPositiveButton("Xóa", (d, w) -> api.deleteCategory(c.id).enqueue(new Callback<Void>() {
+        UiDialogs.showConfirmDialog(
+                this,
+                R.drawable.ic_delete,
+                getColor(R.color.rose_container),
+                getColor(R.color.rose_primary),
+                "Xóa danh mục \"" + c.name + "\"?",
+                "Các công việc thuộc danh mục này vẫn được giữ lại và chuyển về chưa phân loại.",
+                "Xóa danh mục",
+                getColor(R.color.rose_primary),
+                () -> api.deleteCategory(c.id).enqueue(new Callback<Void>() {
                     @Override
                     public void onResponse(Call<Void> call, Response<Void> r) {
-                        if (r.isSuccessful()) load();
-                        else handleError(r);
+                        if (r.isSuccessful()) {
+                            UiNotifier.showInfo(CategoryActivity.this, R.drawable.ic_delete, "Đã xóa danh mục", c.name);
+                            load();
+                        } else {
+                            handleError(r);
+                        }
                     }
 
                     @Override
-                    public void onFailure(Call<Void> call, Throwable t) { networkError(); }
-                })).show();
+                    public void onFailure(Call<Void> call, Throwable t) {
+                        networkError();
+                    }
+                })
+        );
     }
 
     private void handleError(Response<?> r) {
         if (r.code() == 401) {
-            Toast.makeText(this, "Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại", Toast.LENGTH_LONG).show();
+            UiNotifier.queueForNextScreen(
+                    UiNotifier.Type.WARNING,
+                    R.drawable.ic_lock,
+                    "Phiên đăng nhập đã hết hạn",
+                    "Vui lòng đăng nhập lại để tiếp tục"
+            );
             new vn.edu.baicuoikynhom5.api.TokenStore(this).clear();
-            android.content.Intent i = new android.content.Intent(this, LoginActivity.class);
-            i.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK | android.content.Intent.FLAG_ACTIVITY_CLEAR_TASK);
+            Intent i = new Intent(this, LoginActivity.class);
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
             startActivity(i);
             finish();
         } else {
-            Toast.makeText(this, ApiClient.errorMessage(r), Toast.LENGTH_LONG).show();
+            UiNotifier.showError(this, "Thao tác không thành công", ApiClient.errorMessage(r));
         }
     }
 
     private void networkError() {
-        Toast.makeText(this, "Không kết nối được server. Hãy kiểm tra Backend đã chạy chưa.", Toast.LENGTH_LONG).show();
+        UiNotifier.showError(this, "Không kết nối được máy chủ", "Hãy kiểm tra mạng hoặc Backend đã khởi động chưa");
     }
 
     static class Holder extends RecyclerView.ViewHolder {
         final ImageView color;
         final TextView name;
         final View delete;
+
         Holder(View v) {
             super(v);
             color = v.findViewById(R.id.viewColor);
