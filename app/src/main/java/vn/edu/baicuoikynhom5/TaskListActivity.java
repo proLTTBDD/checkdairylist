@@ -32,6 +32,7 @@ import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.chip.ChipGroup;
 import com.google.android.material.datepicker.MaterialDatePicker;
+import com.google.android.material.progressindicator.LinearProgressIndicator;
 
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -176,6 +177,9 @@ public class TaskListActivity extends AppCompatActivity implements TaskAdapter.L
 
         // Nut Doi/Chon danh muc
         btnEditList.setOnClickListener(v -> showCategoryPicker());
+
+        // Cham vao chi so tien do (vd 0/3) de mo nhanh bang Dashboard thong ke
+        tvTaskCount.setOnClickListener(v -> showDashboardDialog(filterDate != null ? filterDate : TimeUtil.today()));
 
         // Nut Search
         btnSearch.setOnClickListener(v -> {
@@ -929,6 +933,23 @@ public class TaskListActivity extends AppCompatActivity implements TaskAdapter.L
         UiDialogs.addOptionRow(
                 getLayoutInflater(),
                 container,
+                R.drawable.ic_sparkle,
+                Color.parseColor("#EDE9FE"),
+                getColor(R.color.primary),
+                "Thống kê tiến độ",
+                "Xem tổng hợp hoàn thành theo ngày",
+                null,
+                false,
+                null,
+                v -> {
+                    dialog.dismiss();
+                    showDashboardDialog(filterDate != null ? filterDate : TimeUtil.today());
+                }
+        );
+
+        UiDialogs.addOptionRow(
+                getLayoutInflater(),
+                container,
                 R.drawable.ic_sun,
                 Color.parseColor("#F4F0FA"),
                 getColor(R.color.primary),
@@ -995,6 +1016,101 @@ public class TaskListActivity extends AppCompatActivity implements TaskAdapter.L
         );
 
         dialog.show();
+    }
+
+    /** Hộp thoại Dashboard thống kê tiến độ theo ngày, gọi trực tiếp GET /api/v1/dashboard/summary */
+    private void showDashboardDialog(String initialDate) {
+        View view = getLayoutInflater().inflate(R.layout.dialog_dashboard, null);
+        BottomSheetDialog dialog = UiDialogs.createBottomSheet(this, view);
+
+        TextView tvDashDate = view.findViewById(R.id.tvDashDate);
+        MaterialButton btnPickDate = view.findViewById(R.id.btnDashPickDate);
+        ProgressBar pbLoading = view.findViewById(R.id.pbDashLoading);
+        TextView tvDashRate = view.findViewById(R.id.tvDashRate);
+        LinearProgressIndicator progressDash = view.findViewById(R.id.progressDash);
+        TextView tvDashSummaryText = view.findViewById(R.id.tvDashSummaryText);
+        TextView tvDashTotal = view.findViewById(R.id.tvDashTotal);
+        TextView tvDashTodo = view.findViewById(R.id.tvDashTodo);
+        TextView tvDashInProgress = view.findViewById(R.id.tvDashInProgress);
+        TextView tvDashDone = view.findViewById(R.id.tvDashDone);
+        MaterialButton btnClose = view.findViewById(R.id.btnDashClose);
+
+        final String[] currentDate = {initialDate != null ? initialDate : TimeUtil.today()};
+
+        Runnable fetchSummary = () -> {
+            String dateParam = currentDate[0];
+            String displayDate = dateParam;
+            try {
+                Date parsed = new SimpleDateFormat("yyyy-MM-dd", Locale.US).parse(dateParam);
+                if (parsed != null) {
+                    displayDate = new SimpleDateFormat("dd/MM/yyyy", Locale.US).format(parsed);
+                }
+            } catch (Exception ignored) { }
+            tvDashDate.setText(TimeUtil.today().equals(dateParam)
+                    ? "Hôm nay (" + displayDate + ")"
+                    : "Ngày " + displayDate);
+
+            pbLoading.setVisibility(View.VISIBLE);
+            tvDashSummaryText.setText("Đang tải dữ liệu thống kê...");
+
+            api.getSummary(dateParam).enqueue(new Callback<Models.Summary>() {
+                @Override
+                public void onResponse(Call<Models.Summary> call, Response<Models.Summary> r) {
+                    pbLoading.setVisibility(View.GONE);
+                    if (r.isSuccessful() && r.body() != null) {
+                        Models.Summary s = r.body();
+                        tvDashRate.setText(s.completionRate + "%");
+                        progressDash.setProgressCompat(s.completionRate, true);
+                        tvDashTotal.setText(String.valueOf(s.total));
+                        tvDashTodo.setText(String.valueOf(s.todo));
+                        tvDashInProgress.setText(String.valueOf(s.inProgress));
+                        tvDashDone.setText(String.valueOf(s.done));
+                        if (s.total == 0) {
+                            tvDashSummaryText.setText("Chưa có công việc nào được lên lịch trong ngày này");
+                        } else {
+                            tvDashSummaryText.setText("Đã hoàn thành " + s.done + " / " + s.total + " công việc trong ngày");
+                        }
+                    } else {
+                        dialog.dismiss();
+                        handleError(r);
+                    }
+                }
+
+                @Override
+                public void onFailure(Call<Models.Summary> call, Throwable t) {
+                    pbLoading.setVisibility(View.GONE);
+                    tvDashSummaryText.setText("Không thể tải dữ liệu từ máy chủ");
+                    networkError(t);
+                }
+            });
+        };
+
+        btnPickDate.setOnClickListener(v -> {
+            long selectionMs = MaterialDatePicker.todayInUtcMilliseconds();
+            try {
+                SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd", Locale.US);
+                sdf.setTimeZone(TimeZone.getTimeZone("UTC"));
+                Date d = sdf.parse(currentDate[0]);
+                if (d != null) selectionMs = d.getTime();
+            } catch (Exception ignored) { }
+
+            MaterialDatePicker<Long> picker = MaterialDatePicker.Builder.datePicker()
+                    .setTitleText("Chọn ngày xem thống kê")
+                    .setSelection(selectionMs)
+                    .build();
+            picker.addOnPositiveButtonClickListener(sel -> {
+                SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd", Locale.US);
+                sdf.setTimeZone(TimeZone.getTimeZone("UTC"));
+                currentDate[0] = sdf.format(new Date(sel));
+                fetchSummary.run();
+            });
+            picker.show(getSupportFragmentManager(), "DASHBOARD_DATE_PICKER");
+        });
+
+        btnClose.setOnClickListener(v -> dialog.dismiss());
+
+        dialog.show();
+        fetchSummary.run();
     }
 
     /** Hộp thoại chọn trong 6 chủ đề giao diện trực quan dạng BottomSheet */
